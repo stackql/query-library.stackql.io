@@ -95,11 +95,11 @@ allow_users_to_change_password,
 hard_expiry,
 CASE WHEN minimum_password_length >= 14 THEN 'PASS' ELSE 'FAIL' END as cis_minimum_length_14,
 CASE WHEN password_reuse_prevention >= 24 THEN 'PASS' ELSE 'FAIL' END as cis_reuse_prevention_24,
-CASE WHEN require_uppercase_characters IN (1, 'true') THEN 'PASS' ELSE 'FAIL' END as cis_require_uppercase,
-CASE WHEN require_lowercase_characters IN (1, 'true') THEN 'PASS' ELSE 'FAIL' END as cis_require_lowercase,
-CASE WHEN require_symbols IN (1, 'true') THEN 'PASS' ELSE 'FAIL' END as cis_require_symbols,
-CASE WHEN require_numbers IN (1, 'true') THEN 'PASS' ELSE 'FAIL' END as cis_require_numbers,
-CASE WHEN expire_passwords IN (1, 'true') AND max_password_age <= 90 THEN 'PASS' ELSE 'FAIL' END as cis_max_age_90
+CASE WHEN (require_uppercase_characters = 1 OR require_uppercase_characters = 'true') THEN 'PASS' ELSE 'FAIL' END as cis_require_uppercase,
+CASE WHEN (require_lowercase_characters = 1 OR require_lowercase_characters = 'true') THEN 'PASS' ELSE 'FAIL' END as cis_require_lowercase,
+CASE WHEN (require_symbols = 1 OR require_symbols = 'true') THEN 'PASS' ELSE 'FAIL' END as cis_require_symbols,
+CASE WHEN (require_numbers = 1 OR require_numbers = 'true') THEN 'PASS' ELSE 'FAIL' END as cis_require_numbers,
+CASE WHEN (expire_passwords = 1 OR expire_passwords = 'true') AND max_password_age <= 90 THEN 'PASS' ELSE 'FAIL' END as cis_max_age_90
 FROM aws.iam.account_password_policies
 WHERE region = 'us-east-1';
 ```
@@ -116,5 +116,7 @@ them is a finding to report, not necessarily a current-benchmark violation.
 A null in password_reuse_prevention or max_password_age means the setting is
 not configured and its check correctly fails. IAM is global: region =
 'us-east-1' is endpoint routing, never a parameter. Boolean policy fields
-are stored as 1/0 on the default SQLite backend; the IN (1, 'true')
-predicate keeps the checks robust across backends.
+are stored as 1/0 on the default SQLite backend; the (x = 1 OR x = 'true')
+comparison keeps the checks robust across backends. Do not shorten it to
+x IN (1, 'true'): stackql rejects IN lists inside a CASE expression in the
+select list (unsupported scalar comparison in), although IN works in WHERE.

@@ -69,5 +69,5 @@ with project Editor, which makes them worth flagging in an audit even though
 nobody created them deliberately. uniqueId is stable across a delete and
 recreate of the same email, so it is the safer join key when correlating with
 audit logs. For key hygiene, follow up per account with
-google.iam.service_accounts_keys filtered on the account email to find
+google.iam.service_account_keys filtered on the account email to find
 user-managed keys and their ages.

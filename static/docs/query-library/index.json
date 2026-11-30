@@ -1,5 +1,5 @@
 {
-  "build_id": "ql-2e0083ba3d9afd03",
+  "build_id": "ql-b7bdba49c14658a5",
   "entries": [
     {
       "id": "aws/cloud_control/resource-request-by-token",
@@ -71,6 +71,84 @@
         "region",
         "operation",
         "operation_status"
+      ]
+    },
+    {
+      "id": "aws/cloudtrail/trails-cis",
+      "title": "CloudTrail trails vs CIS benchmark",
+      "description": "Lists the CloudTrail trails that apply to a region with per-control PASS/FAIL verdicts for the CIS AWS Foundations Benchmark multi-region, log file validation and KMS encryption controls.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "cloudtrail"
+      ],
+      "tags": [
+        "aws",
+        "cloudtrail",
+        "security",
+        "cspm",
+        "compliance",
+        "cis",
+        "logging"
+      ],
+      "keywords": [
+        "cloudtrail",
+        "multi region trail",
+        "log file validation",
+        "trail encryption",
+        "cis benchmark",
+        "audit logging"
+      ],
+      "intent_keywords": [
+        "check cloudtrail against cis",
+        "is cloudtrail enabled in all regions",
+        "do my trails have log file validation enabled",
+        "are cloudtrail logs encrypted with kms"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
+      "id": "aws/ec2/ebs-default-encryption-cis",
+      "title": "EBS default encryption vs CIS benchmark",
+      "description": "Checks whether EBS encryption by default is enabled in a region, returning the setting and a PASS/FAIL verdict for the CIS AWS Foundations Benchmark EBS encryption control.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "ec2"
+      ],
+      "tags": [
+        "aws",
+        "ec2",
+        "ebs",
+        "security",
+        "cspm",
+        "compliance",
+        "cis",
+        "encryption"
+      ],
+      "keywords": [
+        "ebs encryption by default",
+        "volume encryption",
+        "encryption at rest",
+        "cis benchmark"
+      ],
+      "intent_keywords": [
+        "is ebs encryption enabled by default",
+        "check ebs default encryption against cis",
+        "which regions do not encrypt ebs volumes by default"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "region"
       ]
     },
     {
@@ -255,6 +333,46 @@
       "required_params": []
     },
     {
+      "id": "aws/ec2/security-groups-admin-ports-open",
+      "title": "Security group rules open to the internet on SSH or RDP",
+      "description": "Lists ingress security group rules in a region that allow 0.0.0.0/0 or ::/0 to remote administration ports 22 or 3389, the CIS AWS Foundations Benchmark security group findings.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "ec2"
+      ],
+      "tags": [
+        "aws",
+        "ec2",
+        "security",
+        "cspm",
+        "compliance",
+        "cis",
+        "network"
+      ],
+      "keywords": [
+        "security group",
+        "open ssh",
+        "open rdp",
+        "0.0.0.0/0",
+        "internet exposure",
+        "remote administration ports"
+      ],
+      "intent_keywords": [
+        "which security groups allow ssh from anywhere",
+        "find security groups open to the internet on rdp",
+        "check security groups against cis",
+        "security group rules allowing 0.0.0.0/0 on port 22"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
       "id": "aws/iam/access-keys-age",
       "title": "IAM access key age and rotation status",
       "description": "Lists a user's access keys with their age in days; keys older than the rotation window are the finding.",
@@ -395,6 +513,45 @@
       "required_params": [
         "account_id"
       ]
+    },
+    {
+      "id": "aws/iam/root-account-cis",
+      "title": "Root user MFA and access keys vs CIS benchmark",
+      "description": "Checks the AWS account root user against the CIS AWS Foundations Benchmark controls for root MFA and root access keys, using the IAM account summary.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "aws",
+        "iam",
+        "security",
+        "cspm",
+        "compliance",
+        "cis",
+        "mfa",
+        "identity"
+      ],
+      "keywords": [
+        "root user",
+        "root account",
+        "root mfa",
+        "root access keys",
+        "cis benchmark",
+        "account summary"
+      ],
+      "intent_keywords": [
+        "is mfa enabled on the aws root account",
+        "does the root user have access keys",
+        "check root account against cis",
+        "audit aws root user security"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": []
     },
     {
       "id": "aws/iam/users-console-no-mfa",
@@ -858,6 +1015,87 @@
       ]
     },
     {
+      "id": "azure/key_vault/vaults-recoverable-cis",
+      "title": "Azure key vaults without soft delete or purge protection",
+      "description": "Assesses the key vaults in a resource group against the CIS Microsoft Azure Foundations Benchmark key vault recoverability control, returning soft delete and purge protection settings with PASS/FAIL verdicts.",
+      "providers": [
+        "azure"
+      ],
+      "services": [
+        "key_vault"
+      ],
+      "tags": [
+        "azure",
+        "key_vault",
+        "security",
+        "cspm",
+        "compliance",
+        "cis"
+      ],
+      "keywords": [
+        "key vault",
+        "soft delete",
+        "purge protection",
+        "recoverable",
+        "cis benchmark",
+        "secrets protection"
+      ],
+      "intent_keywords": [
+        "which key vaults have no purge protection",
+        "are my key vaults recoverable",
+        "check key vaults against cis",
+        "key vaults without soft delete"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "subscription_id",
+        "resource_group_name"
+      ]
+    },
+    {
+      "id": "azure/network/nsg-internet-ssh-rdp",
+      "title": "Azure NSG rules allowing SSH or RDP from the internet",
+      "description": "Lists inbound allow rules in every network security group in a subscription whose source is the internet, flagging rules that expose SSH (22) or RDP (3389) per the CIS Microsoft Azure Foundations Benchmark networking controls.",
+      "providers": [
+        "azure"
+      ],
+      "services": [
+        "network"
+      ],
+      "tags": [
+        "azure",
+        "network",
+        "nsg",
+        "security",
+        "cspm",
+        "compliance",
+        "cis"
+      ],
+      "keywords": [
+        "network security group",
+        "open ssh",
+        "open rdp",
+        "internet exposure",
+        "inbound rules",
+        "cis benchmark"
+      ],
+      "intent_keywords": [
+        "which nsgs allow ssh from the internet",
+        "find rdp open to the internet in azure",
+        "check network security groups against cis",
+        "nsg rules open to 0.0.0.0/0",
+        "is port 22 or 3389 exposed in my subscription"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "subscription_id"
+      ]
+    },
+    {
       "id": "azure/network/public-ip-provision",
       "title": "Azure public IP address provisioning",
       "description": "Lists public IP addresses in a resource group, and creates or deletes a static Standard SKU address for attaching to a NIC or load balancer.",
@@ -996,6 +1234,46 @@
       "mutation": false,
       "verb": "select",
       "status": "stable",
+      "required_params": [
+        "subscription_id"
+      ]
+    },
+    {
+      "id": "azure/storage/storage-accounts-cis",
+      "title": "Azure storage account transport and public access vs CIS benchmark",
+      "description": "Assesses every storage account in a subscription against the CIS Microsoft Azure Foundations Benchmark storage controls for secure transfer, minimum TLS version and anonymous blob access, with per-control PASS/FAIL verdicts.",
+      "providers": [
+        "azure"
+      ],
+      "services": [
+        "storage"
+      ],
+      "tags": [
+        "azure",
+        "storage",
+        "security",
+        "cspm",
+        "compliance",
+        "cis"
+      ],
+      "keywords": [
+        "secure transfer",
+        "minimum tls",
+        "blob public access",
+        "anonymous access",
+        "cis benchmark",
+        "storage posture"
+      ],
+      "intent_keywords": [
+        "check azure storage accounts against cis",
+        "which storage accounts allow http",
+        "storage accounts not enforcing tls 1.2",
+        "which storage accounts allow public blob access",
+        "is secure transfer required on my storage accounts"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
       "required_params": [
         "subscription_id"
       ]
@@ -1428,6 +1706,92 @@
       ]
     },
     {
+      "id": "github/orgs/org-security-settings-cis",
+      "title": "GitHub organization security settings vs CIS supply chain controls",
+      "description": "Checks a GitHub organization's 2FA requirement, base repository permission and repository creation policy against CIS Software Supply Chain controls, with raw values and PASS/FAIL verdicts.",
+      "providers": [
+        "github"
+      ],
+      "services": [
+        "orgs"
+      ],
+      "tags": [
+        "github",
+        "orgs",
+        "security",
+        "cspm",
+        "compliance",
+        "cis",
+        "mfa",
+        "supply-chain"
+      ],
+      "keywords": [
+        "cis benchmark",
+        "two factor",
+        "2fa enforcement",
+        "base permissions",
+        "repository creation",
+        "org security posture"
+      ],
+      "intent_keywords": [
+        "does my github org require 2fa",
+        "check github organization settings against cis",
+        "audit github org security posture",
+        "can members create public repos in my github org",
+        "what is the default repository permission for my org"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "org"
+      ]
+    },
+    {
+      "id": "github/repos/branch-protection-cis",
+      "title": "GitHub branch protection vs CIS supply chain controls",
+      "description": "Checks the protection rules on one repository branch against CIS Software Supply Chain branch protection controls - review approvals, stale review dismissal, admin enforcement, signed commits, linear history, force push and deletion.",
+      "providers": [
+        "github"
+      ],
+      "services": [
+        "repos"
+      ],
+      "tags": [
+        "github",
+        "repos",
+        "security",
+        "cspm",
+        "compliance",
+        "cis",
+        "branch-protection",
+        "supply-chain"
+      ],
+      "keywords": [
+        "cis benchmark",
+        "branch protection",
+        "required reviews",
+        "enforce admins",
+        "signed commits",
+        "force push",
+        "code review policy"
+      ],
+      "intent_keywords": [
+        "is my main branch protected",
+        "check branch protection against cis",
+        "does the default branch require two approvals",
+        "are force pushes allowed on main",
+        "audit github branch protection rules"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "owner",
+        "repo"
+      ]
+    },
+    {
       "id": "github/repos/commit-activity-trend",
       "title": "GitHub weekly commit activity trend",
       "description": "Reports the last year of weekly commit counts with a four-week moving average and cumulative total; the project momentum view.",
@@ -1607,6 +1971,47 @@
       ]
     },
     {
+      "id": "google/compute/firewall-internet-ssh-rdp",
+      "title": "VPC firewall rules open to the internet on SSH or RDP",
+      "description": "Lists enabled ingress firewall rules that allow traffic from 0.0.0.0/0 or ::/0, with PASS/FAIL verdicts for CIS GCP Foundations controls 3.6 (SSH) and 3.7 (RDP).",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "compute"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "compute",
+        "network",
+        "security",
+        "cspm",
+        "compliance",
+        "cis"
+      ],
+      "keywords": [
+        "firewall rules",
+        "open ssh",
+        "open rdp",
+        "internet exposure",
+        "cis benchmark",
+        "0.0.0.0/0"
+      ],
+      "intent_keywords": [
+        "which firewall rules allow ssh from the internet",
+        "is rdp open to 0.0.0.0/0 in gcp",
+        "check gcp firewall rules against cis",
+        "find vpc firewall rules open to the world"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "project"
+      ]
+    },
+    {
       "id": "google/compute/instances-by-zone",
       "title": "GCE instances in a project",
       "description": "Lists Compute Engine instances across every zone in a project in one call, with status, machine type and placement.",
@@ -1638,6 +2043,87 @@
       "status": "stable",
       "required_params": [
         "project"
+      ]
+    },
+    {
+      "id": "google/compute/instances-default-service-account",
+      "title": "GCE instances using the default compute service account",
+      "description": "Lists Compute Engine instances with their attached service account and scopes, with PASS/FAIL verdicts for CIS GCP Foundations controls 4.1 (default service account) and 4.2 (default service account with full API access).",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "compute"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "compute",
+        "iam",
+        "security",
+        "cspm",
+        "compliance",
+        "cis"
+      ],
+      "keywords": [
+        "default service account",
+        "cloud-platform scope",
+        "full api access",
+        "instance identity",
+        "cis benchmark"
+      ],
+      "intent_keywords": [
+        "which vms use the default compute service account",
+        "find instances with full access to all cloud apis",
+        "check gce instances against cis section 4",
+        "are my instances using the default service account"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "project"
+      ]
+    },
+    {
+      "id": "google/iam/service-account-keys-user-managed",
+      "title": "User-managed service account keys and key age",
+      "description": "Lists the keys of one service account with type, origin and age in days, with PASS/FAIL verdicts for CIS GCP Foundations controls 1.4 (no user-managed keys) and 1.7 (keys rotated within 90 days).",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "iam",
+        "security",
+        "cspm",
+        "compliance",
+        "cis",
+        "identity"
+      ],
+      "keywords": [
+        "service account keys",
+        "user managed keys",
+        "key rotation",
+        "key age",
+        "cis benchmark"
+      ],
+      "intent_keywords": [
+        "does this service account have user managed keys",
+        "find service account keys older than 90 days",
+        "check service account key rotation against cis",
+        "list keys for a gcp service account"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "project",
+        "service_account"
       ]
     },
     {
@@ -1702,6 +2188,45 @@
         "list gcs buckets",
         "what buckets exist in my project",
         "cloud storage bucket inventory"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "project"
+      ]
+    },
+    {
+      "id": "google/storage/buckets-uniform-access-cis",
+      "title": "Storage buckets without uniform bucket-level access (CIS 5.2)",
+      "description": "Checks every Cloud Storage bucket in a project for uniform bucket-level access per CIS GCP Foundation Benchmark 5.2, with the public access prevention mode as context.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "storage"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "storage",
+        "security",
+        "cspm",
+        "compliance",
+        "cis"
+      ],
+      "keywords": [
+        "uniform bucket-level access",
+        "bucket policy only",
+        "public access prevention",
+        "acl",
+        "cis benchmark"
+      ],
+      "intent_keywords": [
+        "which gcs buckets do not have uniform bucket level access",
+        "check storage buckets against cis",
+        "find buckets still using acls",
+        "audit gcp bucket access control"
       ],
       "mutation": false,
       "verb": "select",
