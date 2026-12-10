@@ -79,7 +79,8 @@ as f.foldersId = substr(a.parent, 9) is not sent as the get parameter
 (StackQL falls back to the unfiltered folders list, which fails with 403 for
 most credentials). The CASE also yields NULL once the parent is an
 organization, which sends no request and ends the walk. LIKE is not supported
-inside a CASE in the select list, so the prefix test uses substr. A project
+in the select list of a query that reads a provider resource (it works in
+WHERE; see stackql/stackql#981), so the prefix test uses substr. A project
 directly under the organization returns one row. Through the stackql MCP server,
 run_select_query classifies WITH RECURSIVE as unknown: read_only mode refuses
 it, safe and delete_safe ask for approval, and full_access runs it.
