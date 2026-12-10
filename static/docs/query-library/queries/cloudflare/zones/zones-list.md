@@ -32,7 +32,7 @@ cost:
 related:
   - cloudflare/zones/http-analytics
   - cloudflare/kv/kv-lifecycle
-last_verified: "2026-07-30"
+last_verified: "2026-12-10"
 ---
 
 Lists every Cloudflare zone the API token can see, across all accounts the

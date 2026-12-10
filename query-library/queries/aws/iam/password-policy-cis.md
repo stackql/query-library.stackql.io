@@ -71,7 +71,7 @@ cost:
   expensive: false
 related:
   - aws/iam/users-list
-last_verified: "2026-07-29"
+last_verified: "2026-12-10"
 ---
 
 Assesses the account's IAM password policy against the CIS AWS Foundations

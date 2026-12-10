@@ -36,7 +36,7 @@ outputs:
 cost:
   fan_out: none
   expensive: false
-last_verified: "2026-07-29"
+last_verified: "2026-12-10"
 ---
 
 Returns the AWS regions enabled for the account. Run this first when planning
