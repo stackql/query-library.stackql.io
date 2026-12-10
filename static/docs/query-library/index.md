@@ -6,7 +6,7 @@
 > (`<id>.json`) consumed by the stackql MCP server's `query_library_search`
 > and `query_library_get` tools.
 
-Build `ql-b7bdba49c14658a5` | 61 entries | machine catalogue:
+Build `ql-1e3528a019c08990` | 65 entries | machine catalogue:
 [index.json](https://stackql.io/docs/query-library/index.json) |
 [manifest.json](https://stackql.io/docs/query-library/manifest.json)
 
@@ -80,6 +80,10 @@ Build `ql-b7bdba49c14658a5` | 61 entries | machine catalogue:
 
 ## google
 
+- [Cloud Billing catalogue service id lookup](https://stackql.io/docs/query-library/queries/google/cloudbilling/services-by-name) (select; params: service_name): Finds the Cloud Billing catalogue service id for a Google Cloud service by display name; the servicesId every public SKU pricing query is keyed on.
+- [Google Cloud SKUs ranked by list price](https://stackql.io/docs/query-library/queries/google/cloudbilling/skus-price-rank) (select): Ranks a Google Cloud service's public SKUs by list unit price within each resource family and usage unit, returning the top N per group with their rank across all families on the same unit.
+- [Google Cloud SKU prices against their resource group](https://stackql.io/docs/query-library/queries/google/cloudbilling/skus-price-vs-group) (select): Places each priced SKU in a Google Cloud resource group against its peers on the same usage unit - group min, max, average and count, percent of average, cumulative distribution and distinct price point.
+- [Google Cloud SKU counts by usage type](https://stackql.io/docs/query-library/queries/google/cloudbilling/skus-usage-type-mix) (select): Counts a Google Cloud service's public SKUs by usage type (on-demand, spot, committed use) with each type's share of the catalogue.
 - [GCP projects under an org or folder](https://stackql.io/docs/query-library/queries/google/cloudresourcemanager/projects-by-parent) (select; params: parent): Lists projects directly under a parent organization or folder with state, display name and labels; the fan-out dimension for any org-wide GCP audit.
 - [VPC firewall rules open to the internet on SSH or RDP](https://stackql.io/docs/query-library/queries/google/compute/firewall-internet-ssh-rdp) (select; params: project): Lists enabled ingress firewall rules that allow traffic from 0.0.0.0/0 or ::/0, with PASS/FAIL verdicts for CIS GCP Foundations controls 3.6 (SSH) and 3.7 (RDP).
 - [GCE instances in a project](https://stackql.io/docs/query-library/queries/google/compute/instances-by-zone) (select; params: project): Lists Compute Engine instances across every zone in a project in one call, with status, machine type and placement.

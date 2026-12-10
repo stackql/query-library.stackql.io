@@ -1,0 +1,57 @@
+{
+  "id": "google/cloudbilling/services-by-name",
+  "title": "Cloud Billing catalogue service id lookup",
+  "description": "Finds the Cloud Billing catalogue service id for a Google Cloud service by display name; the servicesId every public SKU pricing query is keyed on.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "google"
+  ],
+  "services": [
+    "cloudbilling"
+  ],
+  "auth": [
+    "GOOGLE_CREDENTIALS"
+  ],
+  "params": [
+    {
+      "name": "service_name",
+      "type": "string",
+      "required": true,
+      "description": "Full or partial service display name, matched case-insensitively",
+      "example": "Compute Engine"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "serviceId",
+      "type": "string",
+      "description": "Catalogue service id, the servicesId key for google.cloudbilling.skus"
+    },
+    {
+      "name": "displayName",
+      "type": "string",
+      "description": "Human readable service name"
+    },
+    {
+      "name": "businessEntityName",
+      "type": "string",
+      "description": "Business entity offering the service, e.g. businessEntities/GCP"
+    }
+  ],
+  "cost": {
+    "fan_out": "none",
+    "expensive": false,
+    "notes": "One list call over roughly 1,800 public services; the name match runs client-side"
+  },
+  "related": [
+    "google/cloudbilling/skus-price-rank",
+    "google/cloudbilling/skus-price-vs-group",
+    "google/cloudbilling/skus-usage-type-mix"
+  ],
+  "template": "SELECT\nserviceId,\ndisplayName,\nbusinessEntityName\nFROM google.cloudbilling.services\nWHERE displayName LIKE '%{{service_name}}%';",
+  "notes": "The match is a substring LIKE, case-insensitive for ASCII, so a common name also returns marketplace listings that mention it (Compute Engine matches several third-party services); take the row whose displayName is the exact service name. Verified ids at the time of writing: Compute Engine 6F81-5844-456A, Cloud Storage 95FF-2EF5-5EA1, BigQuery 24E6-581D-38E5, Cloud SQL 9662-B51E-5089, Kubernetes Engine CCD8-9BF1-090E, Cloud Run 152E-C115-5142, Networking E505-1604-58F8. Every id is three groups of four uppercase hex characters. The catalogue is public: Google's pricing API guide states that no specific IAM permissions are needed to list services or SKUs, but the Cloud Billing API must be enabled in the project the credentials belong to; as no role is involved, check that the API is enabled first when a call is refused. Pass serviceId as servicesId to google.cloudbilling.skus.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/google/cloudbilling/services-by-name",
+  "last_verified": "2026-12-10"
+}

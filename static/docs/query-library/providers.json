@@ -38,7 +38,7 @@
     "id": "google",
     "title": "Google",
     "description": "Cloud computing services offered by Google.",
-    "count": 8,
+    "count": 12,
     "logo": "/img/providers/google/favicon.ico"
   }
 ]

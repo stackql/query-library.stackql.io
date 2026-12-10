@@ -1,5 +1,5 @@
 {
-  "build_id": "ql-b7bdba49c14658a5",
+  "build_id": "ql-1e3528a019c08990",
   "entries": [
     {
       "id": "aws/cloud_control/resource-request-by-token",
@@ -1935,6 +1935,165 @@
         "owner",
         "repo"
       ]
+    },
+    {
+      "id": "google/cloudbilling/services-by-name",
+      "title": "Cloud Billing catalogue service id lookup",
+      "description": "Finds the Cloud Billing catalogue service id for a Google Cloud service by display name; the servicesId every public SKU pricing query is keyed on.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "cloudbilling"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "cloudbilling",
+        "pricing",
+        "finops"
+      ],
+      "keywords": [
+        "billing catalog",
+        "pricing catalog",
+        "service id",
+        "servicesId",
+        "sku catalog",
+        "cloud billing catalog api"
+      ],
+      "intent_keywords": [
+        "what is the billing service id for compute engine",
+        "find the gcp pricing catalog service id",
+        "list google cloud billing catalog services",
+        "which service id do i use to get gcp sku prices"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "service_name"
+      ]
+    },
+    {
+      "id": "google/cloudbilling/skus-price-rank",
+      "title": "Google Cloud SKUs ranked by list price",
+      "description": "Ranks a Google Cloud service's public SKUs by list unit price within each resource family and usage unit, returning the top N per group with their rank across all families on the same unit.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "cloudbilling"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "cloudbilling",
+        "pricing",
+        "finops",
+        "analytics"
+      ],
+      "keywords": [
+        "sku pricing",
+        "list price",
+        "price ranking",
+        "top n per group",
+        "row_number",
+        "window function",
+        "pricing catalog",
+        "gpu pricing"
+      ],
+      "intent_keywords": [
+        "what are the most expensive compute engine skus",
+        "rank gcp skus by price",
+        "top 5 priciest skus in each resource family",
+        "which gpu sku costs the most per hour on gcp",
+        "most expensive google cloud skus by unit"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": []
+    },
+    {
+      "id": "google/cloudbilling/skus-price-vs-group",
+      "title": "Google Cloud SKU prices against their resource group",
+      "description": "Places each priced SKU in a Google Cloud resource group against its peers on the same usage unit - group min, max, average and count, percent of average, cumulative distribution and distinct price point.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "cloudbilling"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "cloudbilling",
+        "pricing",
+        "finops",
+        "analytics"
+      ],
+      "keywords": [
+        "sku pricing",
+        "price comparison",
+        "price distribution",
+        "percentile",
+        "cume_dist",
+        "dense_rank",
+        "window function",
+        "gpu pricing",
+        "average price"
+      ],
+      "intent_keywords": [
+        "how does this sku price compare to similar skus",
+        "average gpu price per hour on gcp",
+        "price spread within a gcp resource group",
+        "is this sku above the average price for its group",
+        "distinct price points for compute engine gpus"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": []
+    },
+    {
+      "id": "google/cloudbilling/skus-usage-type-mix",
+      "title": "Google Cloud SKU counts by usage type",
+      "description": "Counts a Google Cloud service's public SKUs by usage type (on-demand, spot, committed use) with each type's share of the catalogue.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "cloudbilling"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "cloudbilling",
+        "pricing",
+        "finops",
+        "analytics"
+      ],
+      "keywords": [
+        "usage type",
+        "on-demand",
+        "preemptible",
+        "spot",
+        "committed use",
+        "sku mix",
+        "sku count",
+        "resource group list",
+        "window function"
+      ],
+      "intent_keywords": [
+        "how many compute engine skus are on-demand vs spot vs committed",
+        "breakdown of gcp skus by usage type",
+        "what usage types does a google cloud service offer",
+        "list resource groups in the gcp pricing catalog"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": []
     },
     {
       "id": "google/cloudresourcemanager/projects-by-parent",
