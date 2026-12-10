@@ -37,6 +37,7 @@ cost:
   expensive: false
   notes: One list call per project when swept org-wide
 related:
+  - google/storage/buckets-org-wide
   - google/cloudresourcemanager/projects-by-parent
   - google/iam/service-accounts-by-project
 last_verified: "2026-07-31"

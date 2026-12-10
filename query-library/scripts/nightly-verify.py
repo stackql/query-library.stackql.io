@@ -39,6 +39,11 @@ from qlib import PLACEHOLDER_RE, Entry, load_entries, render_value
 
 STATUS_LINE_RE = re.compile(r"^status: .*$", re.MULTILINE)
 LAST_VERIFIED_LINE_RE = re.compile(r"^last_verified: .*$", re.MULTILINE)
+# Documented as benign (language-spec/with, recursive CTEs): a list call whose
+# response omits the list key - a folder with no subfolders, a project with no
+# buckets - logs this line, and the rows are complete with exit status 0.
+# Recursive walks hit it at every leaf, so it must not count as a failure.
+BENIGN_STDERR_RE = re.compile(r"^error processing response: unknown key \w+$")
 
 
 def resolve_values(entry: Entry, overrides: dict) -> dict[str, str] | None:
@@ -68,6 +73,9 @@ def execute(stackql_bin: str, sql: str) -> str | None:
     stderr = (proc.stderr or "").strip()
     if proc.returncode != 0:
         return f"exit {proc.returncode}: {stderr[:400]}"
+    stderr = "\n".join(
+        line for line in stderr.splitlines() if not BENIGN_STDERR_RE.match(line.strip())
+    ).strip()
     if "error" in stderr.lower():
         return f"stderr reported an error: {stderr[:400]}"
     return None

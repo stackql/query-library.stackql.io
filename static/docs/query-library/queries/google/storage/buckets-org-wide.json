@@ -1,0 +1,79 @@
+{
+  "id": "google/storage/buckets-org-wide",
+  "title": "GCS buckets across every project under an org or folder",
+  "description": "Lists the Cloud Storage buckets in every project under an organization or folder at any folder depth, walking the folder tree with a recursive CTE.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "google"
+  ],
+  "services": [
+    "storage",
+    "cloudresourcemanager"
+  ],
+  "auth": [
+    "GOOGLE_CREDENTIALS"
+  ],
+  "permissions": [
+    "resourcemanager.folders.list",
+    "resourcemanager.projects.list",
+    "storage.buckets.list"
+  ],
+  "params": [
+    {
+      "name": "parent",
+      "type": "string",
+      "required": true,
+      "description": "Top of the walk: organizations/<org_id> or folders/<folder_id>",
+      "example": "organizations/141318256085",
+      "pattern": "^(organizations|folders)/[0-9]+$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "folder_path",
+      "type": "string",
+      "description": "Display names of the folders containing the project, each prefixed with /; empty when directly under the parent"
+    },
+    {
+      "name": "projectId",
+      "type": "string",
+      "description": "Project that owns the bucket"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Bucket name, globally unique across GCS"
+    },
+    {
+      "name": "location",
+      "type": "string",
+      "description": "Bucket location, a region or multi-region such as US"
+    },
+    {
+      "name": "storageClass",
+      "type": "string",
+      "description": "STANDARD, NEARLINE, COLDLINE or ARCHIVE, or a legacy class such as REGIONAL on older buckets"
+    },
+    {
+      "name": "timeCreated",
+      "type": "string",
+      "description": "Creation timestamp"
+    }
+  ],
+  "cost": {
+    "fan_out": "project",
+    "expensive": false,
+    "notes": "One folders and one projects list call per container plus one buckets list call per project; 22 projects and 32 buckets take about 6 seconds, and bucket requests start while the folder walk is still running"
+  },
+  "related": [
+    "google/storage/buckets-by-project",
+    "google/cloudresourcemanager/projects-org-wide",
+    "google/storage/buckets-uniform-access-cis"
+  ],
+  "template": "WITH RECURSIVE containers(container, folder_path) AS (\nSELECT '{{parent}}' AS container, '' AS folder_path\nUNION ALL\nSELECT f.name, c.folder_path || '/' || f.displayName\nFROM containers AS c\nJOIN google.cloudresourcemanager.folders AS f ON f.parent = c.container\n), project_inventory AS (\nSELECT c.folder_path, p.projectId\nFROM containers AS c\nJOIN google.cloudresourcemanager.projects AS p ON p.parent = c.container\n)\nSELECT\np.folder_path,\np.projectId,\nb.name,\nb.location,\nb.storageClass,\nb.timeCreated\nFROM project_inventory AS p\nJOIN google.storage.buckets AS b ON b.project = p.projectId\nORDER BY p.folder_path, p.projectId, b.name;",
+  "notes": "The main query reads the recursion while it is still running, so bucket requests for a project start as soon as the project is found, and with --output jsonl the first rows are written before the folder walk finishes. Projects without buckets produce no rows. For every container without subfolders or projects, and every project without buckets, the API returns a response with no folders, projects or items key, and StackQL writes 'error processing response: unknown key ...' to stderr; the rows are complete and the exit status is 0, so send stderr elsewhere with --errfile when piping the output. Seed the anchor with a folder to inventory one subtree. Listing projects returns ACTIVE projects only. For a single project use google/storage/buckets-by-project. Through the stackql MCP server, run_select_query classifies WITH RECURSIVE as unknown: read_only mode refuses it, safe and delete_safe ask for approval, and full_access runs it.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/google/storage/buckets-org-wide",
+  "last_verified": "2026-12-11"
+}
