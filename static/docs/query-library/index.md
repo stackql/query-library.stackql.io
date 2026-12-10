@@ -6,7 +6,7 @@
 > (`<id>.json`) consumed by the stackql MCP server's `query_library_search`
 > and `query_library_get` tools.
 
-Build `ql-8de5793a5c7bb2cc` | 74 entries | machine catalogue:
+Build `ql-78a9b89fdb356dc1` | 77 entries | machine catalogue:
 [index.json](https://stackql.io/docs/query-library/index.json) |
 [manifest.json](https://stackql.io/docs/query-library/manifest.json)
 
@@ -22,6 +22,7 @@ Build `ql-8de5793a5c7bb2cc` | 74 entries | machine catalogue:
 - [EC2 instances in a region](https://stackql.io/docs/query-library/queries/aws/ec2/instances-by-region) (select; params: region): Lists EC2 instances in one region with type, state, addressing and network placement.
 - [Enabled AWS regions](https://stackql.io/docs/query-library/queries/aws/ec2/regions-enabled) (select): Lists the AWS regions enabled for the account with endpoint, country and opt-in status; the valid fan-out list for region-swept queries.
 - [Security group rules open to the internet on SSH or RDP](https://stackql.io/docs/query-library/queries/aws/ec2/security-groups-admin-ports-open) (select; params: region): Lists ingress security group rules in a region that allow 0.0.0.0/0 or ::/0 to remote administration ports 22 or 3389, the CIS AWS Foundations Benchmark security group findings.
+- [ELB TLS security policies with protocol floor and hybrid key exchange](https://stackql.io/docs/query-library/queries/aws/elbv2/ssl-policies-crypto-inventory) (select; params: region): Lists the predefined Elastic Load Balancing TLS security policies available in a region with each policy's protocol versions, minimum TLS version, TLS 1.3 support and whether it offers hybrid post-quantum key exchange.
 - [IAM access key age and rotation status](https://stackql.io/docs/query-library/queries/aws/iam/access-keys-age) (select; params: user_name): Lists a user's access keys with their age in days; keys older than the rotation window are the finding.
 - [IAM federated identity providers](https://stackql.io/docs/query-library/queries/aws/iam/identity-providers) (select): Inventories the SAML and OIDC identity providers registered in the account; the trusted federation surface behind assumable roles.
 - [IAM account password policy vs CIS benchmark](https://stackql.io/docs/query-library/queries/aws/iam/password-policy-cis) (select): Assesses the IAM account password policy against CIS AWS Foundations Benchmark password controls, returning raw values and per-control PASS/FAIL verdicts.
@@ -29,6 +30,7 @@ Build `ql-8de5793a5c7bb2cc` | 74 entries | machine catalogue:
 - [Root user MFA and access keys vs CIS benchmark](https://stackql.io/docs/query-library/queries/aws/iam/root-account-cis) (select): Checks the AWS account root user against the CIS AWS Foundations Benchmark controls for root MFA and root access keys, using the IAM account summary.
 - [IAM users with console access and no MFA](https://stackql.io/docs/query-library/queries/aws/iam/users-console-no-mfa) (select): Lists IAM users alongside whether they have a virtual MFA device registered; console-capable users without MFA are the finding.
 - [IAM users enumeration](https://stackql.io/docs/query-library/queries/aws/iam/users-list) (select): Enumerates IAM users in the account; IAM is global and always served from us-east-1, so the query takes no parameters.
+- [KMS key algorithms for cryptographic inventory](https://stackql.io/docs/query-library/queries/aws/kms/keys-crypto-inventory) (select; params: region): Inventories every KMS key in a region with its key spec, usage, state and origin, normalised algorithm and parameter set, and a classification as post-quantum, classical public-key or symmetric, plus its CNSA suite listing.
 - [Lambda fleet analytics by runtime and architecture](https://stackql.io/docs/query-library/queries/aws/lambda/function-analytics) (select; params: region): Summarises a region's Lambda functions by runtime and architecture with counts and memory totals; the runtime modernisation and Graviton migration view.
 - [Lambda functions in a region](https://stackql.io/docs/query-library/queries/aws/lambda/functions-list) (select; params: region): Lists Lambda functions in one region with runtime, architecture, memory, timeout and execution role in a single call.
 - [Lambda functions with public resource policies](https://stackql.io/docs/query-library/queries/aws/lambda/public-access-policies) (select; draft; params: region, function_name): Reads a Lambda function's resource policy and flags statements granting invoke rights to a wildcard principal; the public-invoke exposure check.
@@ -82,6 +84,7 @@ Build `ql-8de5793a5c7bb2cc` | 74 entries | machine catalogue:
 - [GitHub contributors across multiple repositories](https://stackql.io/docs/query-library/queries/github/repos/multi-repo-contributors) (select; params: owner, repo_1, repo_2, repo_3): Combines contributor commit counts from three repositories under one owner into a single ranked leaderboard with each contributor's share and the number of repositories they contribute to.
 - [GitHub repositories in an organization](https://stackql.io/docs/query-library/queries/github/repos/org-repos-list) (select; params: org): Lists all repositories in a GitHub organization with visibility, archive state and activity signals, filtered and sorted server-side.
 - [GitHub release cadence and gaps](https://stackql.io/docs/query-library/queries/github/repos/release-cadence) (select; params: owner, repo): Lists a repository's releases with the previous and next tag alongside the interval between them; the shipping rhythm and release drought view.
+- [GitHub organization member SSH key algorithms](https://stackql.io/docs/query-library/queries/github/users/org-member-ssh-keys-crypto-inventory) (select; params: org): Lists the public SSH authentication keys of every visible member of a GitHub organization with key type, curve or RSA size, age and last use, classified as classical public-key or needing review, plus CNSA suite listing.
 
 ## google
 

@@ -1,5 +1,5 @@
 {
-  "build_id": "ql-8de5793a5c7bb2cc",
+  "build_id": "ql-78a9b89fdb356dc1",
   "entries": [
     {
       "id": "aws/cloud_control/resource-request-by-token",
@@ -373,6 +373,60 @@
       ]
     },
     {
+      "id": "aws/elbv2/ssl-policies-crypto-inventory",
+      "title": "ELB TLS security policies with protocol floor and hybrid key exchange",
+      "description": "Lists the predefined Elastic Load Balancing TLS security policies available in a region with each policy's protocol versions, minimum TLS version, TLS 1.3 support and whether it offers hybrid post-quantum key exchange.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "elbv2"
+      ],
+      "tags": [
+        "aws",
+        "elbv2",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "reference",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ML-KEM",
+        "hybrid key exchange",
+        "X25519MLKEM768",
+        "tls 1.3",
+        "ssl policy",
+        "security policy",
+        "load balancer",
+        "CNSA 2.0",
+        "CBOM"
+      ],
+      "intent_keywords": [
+        "which elb security policies support post-quantum key exchange",
+        "do we support hybrid key exchange on aws load balancers",
+        "which load balancer policies still allow tls 1.0",
+        "list elb tls security policies",
+        "which elb ssl policies are tls 1.3 only",
+        "what tls versions does an elb security policy allow"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
       "id": "aws/iam/access-keys-age",
       "title": "IAM access key age and rotation status",
       "description": "Lists a user's access keys with their age in days; keys older than the rotation window are the finding.",
@@ -618,6 +672,60 @@
       "verb": "select",
       "status": "stable",
       "required_params": []
+    },
+    {
+      "id": "aws/kms/keys-crypto-inventory",
+      "title": "KMS key algorithms for cryptographic inventory",
+      "description": "Inventories every KMS key in a region with its key spec, usage, state and origin, normalised algorithm and parameter set, and a classification as post-quantum, classical public-key or symmetric, plus its CNSA suite listing.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "kms"
+      ],
+      "tags": [
+        "aws",
+        "kms",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ML-KEM",
+        "ML-DSA",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials",
+        "key spec",
+        "asymmetric keys",
+        "RSA",
+        "elliptic curve"
+      ],
+      "intent_keywords": [
+        "crypto inventory of aws kms keys",
+        "which kms keys are not post-quantum",
+        "where are we using rsa in kms",
+        "list kms key algorithms and key specs",
+        "cnsa 2.0 check for kms keys",
+        "build a cbom of aws kms keys",
+        "which kms keys are asymmetric"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "region"
+      ]
     },
     {
       "id": "aws/lambda/function-analytics",
@@ -2138,6 +2246,57 @@
       "required_params": [
         "owner",
         "repo"
+      ]
+    },
+    {
+      "id": "github/users/org-member-ssh-keys-crypto-inventory",
+      "title": "GitHub organization member SSH key algorithms",
+      "description": "Lists the public SSH authentication keys of every visible member of a GitHub organization with key type, curve or RSA size, age and last use, classified as classical public-key or needing review, plus CNSA suite listing.",
+      "providers": [
+        "github"
+      ],
+      "services": [
+        "users",
+        "orgs"
+      ],
+      "tags": [
+        "github",
+        "users",
+        "orgs",
+        "security",
+        "identity",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "crypto agility",
+        "ssh keys",
+        "ed25519",
+        "ecdsa",
+        "rsa",
+        "key age",
+        "CNSA 2.0",
+        "CBOM",
+        "developer credentials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of github ssh keys",
+        "what ssh key types do my github org members use",
+        "which github members still use rsa ssh keys",
+        "list ssh keys for github organization members",
+        "which ssh keys are not post-quantum",
+        "how old are the ssh keys in my github org"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "org"
       ]
     },
     {
