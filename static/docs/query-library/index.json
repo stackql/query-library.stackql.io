@@ -1,5 +1,5 @@
 {
-  "build_id": "ql-a78743dfac57508c",
+  "build_id": "ql-4e7d51129329c3f2",
   "entries": [
     {
       "id": "aws/cloud_control/resource-request-by-token",
@@ -1632,6 +1632,87 @@
       ]
     },
     {
+      "id": "github/actions/repo-workflows",
+      "title": "GitHub Actions workflows in a repository",
+      "description": "Lists the GitHub Actions workflows in a repository with id, name, state and file path; the lookup that turns a workflow name into the id or file name that run history queries take.",
+      "providers": [
+        "github"
+      ],
+      "services": [
+        "actions"
+      ],
+      "tags": [
+        "github",
+        "actions",
+        "ci",
+        "workflows",
+        "inventory"
+      ],
+      "keywords": [
+        "workflow list",
+        "workflow id",
+        "workflow file",
+        "disabled workflows",
+        "ci pipelines",
+        "actions inventory"
+      ],
+      "intent_keywords": [
+        "list github actions workflows in a repo",
+        "what workflows does this repository have",
+        "find the workflow id for a github action",
+        "which workflows are disabled in my repo"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "owner",
+        "repo"
+      ]
+    },
+    {
+      "id": "github/actions/workflow-run-history",
+      "title": "GitHub Actions run history for a workflow",
+      "description": "Lists the runs of one GitHub Actions workflow created in a date range with trigger, branch, outcome and wall-clock duration; the CI reliability and build time view.",
+      "providers": [
+        "github"
+      ],
+      "services": [
+        "actions"
+      ],
+      "tags": [
+        "github",
+        "actions",
+        "ci",
+        "workflows",
+        "delivery"
+      ],
+      "keywords": [
+        "workflow runs",
+        "build history",
+        "ci failures",
+        "build duration",
+        "pass rate",
+        "pipeline reliability"
+      ],
+      "intent_keywords": [
+        "show recent runs of a github actions workflow",
+        "is my ci build passing",
+        "how long do builds take",
+        "what is the failure rate of this workflow",
+        "list failed workflow runs"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "owner",
+        "repo",
+        "workflow_id",
+        "created"
+      ]
+    },
+    {
       "id": "github/activity/repo-stargazers",
       "title": "GitHub repository stargazers",
       "description": "Lists the accounts that have starred a GitHub repository with login, profile URL and account type; the audience snapshot to take before a repository changes visibility or ownership.",
@@ -1863,6 +1944,46 @@
       "required_params": [
         "owner",
         "repo"
+      ]
+    },
+    {
+      "id": "github/repos/multi-repo-contributors",
+      "title": "GitHub contributors across multiple repositories",
+      "description": "Combines contributor commit counts from three repositories under one owner into a single ranked leaderboard with each contributor's share and the number of repositories they contribute to.",
+      "providers": [
+        "github"
+      ],
+      "services": [
+        "repos"
+      ],
+      "tags": [
+        "github",
+        "repos",
+        "analytics",
+        "contributors",
+        "community"
+      ],
+      "keywords": [
+        "cross repository contributors",
+        "org contributor leaderboard",
+        "top contributors across repos",
+        "maintainer overlap",
+        "combined contributions"
+      ],
+      "intent_keywords": [
+        "who are the top contributors across our repos",
+        "rank contributors across multiple repositories",
+        "combined contributor leaderboard for several repos",
+        "who contributes to more than one of our repos"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "owner",
+        "repo_1",
+        "repo_2",
+        "repo_3"
       ]
     },
     {

@@ -6,7 +6,7 @@
 > (`<id>.json`) consumed by the stackql MCP server's `query_library_search`
 > and `query_library_get` tools.
 
-Build `ql-a78743dfac57508c` | 65 entries | machine catalogue:
+Build `ql-4e7d51129329c3f2` | 68 entries | machine catalogue:
 [index.json](https://stackql.io/docs/query-library/index.json) |
 [manifest.json](https://stackql.io/docs/query-library/manifest.json)
 
@@ -69,12 +69,15 @@ Build `ql-a78743dfac57508c` | 65 entries | machine catalogue:
 
 ## github
 
+- [GitHub Actions workflows in a repository](https://stackql.io/docs/query-library/queries/github/actions/repo-workflows) (select; params: owner, repo): Lists the GitHub Actions workflows in a repository with id, name, state and file path; the lookup that turns a workflow name into the id or file name that run history queries take.
+- [GitHub Actions run history for a workflow](https://stackql.io/docs/query-library/queries/github/actions/workflow-run-history) (select; params: owner, repo, workflow_id, created): Lists the runs of one GitHub Actions workflow created in a date range with trigger, branch, outcome and wall-clock duration; the CI reliability and build time view.
 - [GitHub repository stargazers](https://stackql.io/docs/query-library/queries/github/activity/repo-stargazers) (select; params: owner, repo): Lists the accounts that have starred a GitHub repository with login, profile URL and account type; the audience snapshot to take before a repository changes visibility or ownership.
 - [GitHub issue creation velocity](https://stackql.io/docs/query-library/queries/github/issues/issue-velocity) (select; draft; params: owner, repo): Sequences a repository's issues by creation date with a cumulative count and the gap since the previous issue; the intake rate and quiet-period view.
 - [GitHub organization security settings vs CIS supply chain controls](https://stackql.io/docs/query-library/queries/github/orgs/org-security-settings-cis) (select; draft; params: org): Checks a GitHub organization's 2FA requirement, base repository permission and repository creation policy against CIS Software Supply Chain controls, with raw values and PASS/FAIL verdicts.
 - [GitHub branch protection vs CIS supply chain controls](https://stackql.io/docs/query-library/queries/github/repos/branch-protection-cis) (select; draft; params: owner, repo): Checks the protection rules on one repository branch against CIS Software Supply Chain branch protection controls - review approvals, stale review dismissal, admin enforcement, signed commits, linear history, force push and deletion.
 - [GitHub weekly commit activity trend](https://stackql.io/docs/query-library/queries/github/repos/commit-activity-trend) (select; params: owner, repo): Reports the last year of weekly commit counts with a four-week moving average and cumulative total; the project momentum view.
 - [GitHub contributor ranking and concentration](https://stackql.io/docs/query-library/queries/github/repos/contributor-analytics) (select; params: owner, repo): Ranks a repository's contributors by commit count with running totals and share of the whole; the bus-factor and contribution concentration view.
+- [GitHub contributors across multiple repositories](https://stackql.io/docs/query-library/queries/github/repos/multi-repo-contributors) (select; params: owner, repo_1, repo_2, repo_3): Combines contributor commit counts from three repositories under one owner into a single ranked leaderboard with each contributor's share and the number of repositories they contribute to.
 - [GitHub repositories in an organization](https://stackql.io/docs/query-library/queries/github/repos/org-repos-list) (select; params: org): Lists all repositories in a GitHub organization with visibility, archive state and activity signals, filtered and sorted server-side.
 - [GitHub release cadence and gaps](https://stackql.io/docs/query-library/queries/github/repos/release-cadence) (select; params: owner, repo): Lists a repository's releases with the previous and next tag alongside the interval between them; the shipping rhythm and release drought view.
 
