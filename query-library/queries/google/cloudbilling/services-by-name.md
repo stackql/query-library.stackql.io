@@ -16,8 +16,9 @@ auth: [GOOGLE_CREDENTIALS]
 params:
   - name: service_name
     type: string
-    required: true
-    description: Full or partial service display name, matched case-insensitively
+    required: false
+    default: Compute Engine
+    description: Full or partial service display name, matched case-insensitively; defaults to Compute Engine
     example: Compute Engine
 outputs:
   - name: serviceId

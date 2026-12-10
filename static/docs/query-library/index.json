@@ -1,5 +1,5 @@
 {
-  "build_id": "ql-1e3528a019c08990",
+  "build_id": "ql-a78743dfac57508c",
   "entries": [
     {
       "id": "aws/cloud_control/resource-request-by-token",
@@ -1970,9 +1970,7 @@
       "mutation": false,
       "verb": "select",
       "status": "stable",
-      "required_params": [
-        "service_name"
-      ]
+      "required_params": []
     },
     {
       "id": "google/cloudbilling/skus-price-rank",

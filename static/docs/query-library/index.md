@@ -6,7 +6,7 @@
 > (`<id>.json`) consumed by the stackql MCP server's `query_library_search`
 > and `query_library_get` tools.
 
-Build `ql-1e3528a019c08990` | 65 entries | machine catalogue:
+Build `ql-a78743dfac57508c` | 65 entries | machine catalogue:
 [index.json](https://stackql.io/docs/query-library/index.json) |
 [manifest.json](https://stackql.io/docs/query-library/manifest.json)
 
@@ -80,7 +80,7 @@ Build `ql-1e3528a019c08990` | 65 entries | machine catalogue:
 
 ## google
 
-- [Cloud Billing catalogue service id lookup](https://stackql.io/docs/query-library/queries/google/cloudbilling/services-by-name) (select; params: service_name): Finds the Cloud Billing catalogue service id for a Google Cloud service by display name; the servicesId every public SKU pricing query is keyed on.
+- [Cloud Billing catalogue service id lookup](https://stackql.io/docs/query-library/queries/google/cloudbilling/services-by-name) (select): Finds the Cloud Billing catalogue service id for a Google Cloud service by display name; the servicesId every public SKU pricing query is keyed on.
 - [Google Cloud SKUs ranked by list price](https://stackql.io/docs/query-library/queries/google/cloudbilling/skus-price-rank) (select): Ranks a Google Cloud service's public SKUs by list unit price within each resource family and usage unit, returning the top N per group with their rank across all families on the same unit.
 - [Google Cloud SKU prices against their resource group](https://stackql.io/docs/query-library/queries/google/cloudbilling/skus-price-vs-group) (select): Places each priced SKU in a Google Cloud resource group against its peers on the same usage unit - group min, max, average and count, percent of average, cumulative distribution and distinct price point.
 - [Google Cloud SKU counts by usage type](https://stackql.io/docs/query-library/queries/google/cloudbilling/skus-usage-type-mix) (select): Counts a Google Cloud service's public SKUs by usage type (on-demand, spot, committed use) with each type's share of the catalogue.
