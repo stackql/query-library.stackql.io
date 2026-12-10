@@ -54,6 +54,7 @@
     "notes": "One list call per project when swept org-wide"
   },
   "related": [
+    "google/storage/buckets-org-wide",
     "google/cloudresourcemanager/projects-by-parent",
     "google/iam/service-accounts-by-project"
   ],

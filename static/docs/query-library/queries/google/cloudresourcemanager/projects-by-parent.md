@@ -43,6 +43,8 @@ cost:
   fan_out: none
   expensive: false
 related:
+  - google/cloudresourcemanager/projects-org-wide
+  - google/cloudresourcemanager/folder-tree
   - google/storage/buckets-by-project
   - google/iam/service-accounts-by-project
   - google/compute/instances-by-zone
@@ -82,7 +84,9 @@ exists and selecting it fails with a no such column error. parent is
 mandatory for the listing form: omitting it fails with HTTP 400 and 'field
 [parent] has issue [invalid parent name]' rather than listing everything the
 credential can see. The listing is not recursive - it returns only the
-projects immediately under the container, so descend a hierarchy by recursing
-through google.cloudresourcemanager.folders with the same parent form. Filter
-to state = 'ACTIVE' before fanning out, since DELETE_REQUESTED projects still
-appear but reject most API calls.
+projects immediately under the container; to list projects at any folder
+depth use google/cloudresourcemanager/projects-org-wide, which walks
+google.cloudresourcemanager.folders with a recursive CTE. The listing returns
+only ACTIVE projects unless showDeleted = true is added to the WHERE clause;
+DELETE_REQUESTED projects returned that way reject most API calls, so filter
+to state = 'ACTIVE' before fanning out.

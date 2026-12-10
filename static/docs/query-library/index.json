@@ -1,5 +1,5 @@
 {
-  "build_id": "ql-4e7d51129329c3f2",
+  "build_id": "ql-b0ee25bfdf30fdb7",
   "entries": [
     {
       "id": "aws/cloud_control/resource-request-by-token",
@@ -760,6 +760,89 @@
         "region",
         "log_group_name",
         "retention_days"
+      ]
+    },
+    {
+      "id": "aws/organizations/org-tree",
+      "title": "AWS Organizations tree of OUs and accounts",
+      "description": "Walks an AWS organization from the root through every organizational unit at any depth with a recursive CTE, returning each OU with its name path and the accounts it directly contains.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "organizations"
+      ],
+      "tags": [
+        "aws",
+        "organizations",
+        "hierarchy",
+        "recursive",
+        "inventory",
+        "governance"
+      ],
+      "keywords": [
+        "organizational units",
+        "ou tree",
+        "ou hierarchy",
+        "accounts by ou",
+        "org structure",
+        "landing zone",
+        "recursive cte",
+        "with recursive"
+      ],
+      "intent_keywords": [
+        "show my aws organization structure",
+        "list all accounts in my aws organization by ou",
+        "which ou is each aws account in",
+        "list all organizational units at every level",
+        "aws ou hierarchy tree"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": []
+    },
+    {
+      "id": "aws/organizations/scps-inherited",
+      "title": "SCPs applying to an AWS account or OU through its OU hierarchy",
+      "description": "Walks up from an account or OU to the organization root with a recursive CTE and lists the service control policies attached at every level, which together decide what the account can do.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "organizations"
+      ],
+      "tags": [
+        "aws",
+        "organizations",
+        "scp",
+        "hierarchy",
+        "recursive",
+        "security",
+        "governance"
+      ],
+      "keywords": [
+        "service control policies",
+        "inherited scps",
+        "effective scps",
+        "policy inheritance",
+        "ou ancestry",
+        "guardrails",
+        "recursive cte",
+        "with recursive"
+      ],
+      "intent_keywords": [
+        "which scps apply to this aws account",
+        "what service control policies affect my account",
+        "show inherited scps for an account",
+        "why is this action denied by an scp",
+        "list the ous above this aws account"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "target_id"
       ]
     },
     {
@@ -2215,6 +2298,86 @@
       "required_params": []
     },
     {
+      "id": "google/cloudresourcemanager/folder-tree",
+      "title": "GCP folder hierarchy under an org or folder",
+      "description": "Walks the folder tree below an organization or folder to any depth with a recursive CTE, returning every folder with its depth and display-name path.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "cloudresourcemanager"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "folders",
+        "hierarchy",
+        "recursive",
+        "inventory"
+      ],
+      "keywords": [
+        "folder tree",
+        "resource hierarchy",
+        "nested folders",
+        "org structure",
+        "recursive cte",
+        "with recursive"
+      ],
+      "intent_keywords": [
+        "show my gcp folder hierarchy",
+        "list all folders in my organization",
+        "what folders are nested under this folder",
+        "gcp org structure as a tree",
+        "how deep is my folder hierarchy"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "parent"
+      ]
+    },
+    {
+      "id": "google/cloudresourcemanager/project-ancestry",
+      "title": "GCP project ancestry up to the organization",
+      "description": "Walks up from one project through its parent folders to the organization with a recursive CTE, returning each level with its resource name and display name.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "cloudresourcemanager"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "projects",
+        "folders",
+        "hierarchy",
+        "recursive"
+      ],
+      "keywords": [
+        "project ancestry",
+        "parent folders",
+        "resource hierarchy",
+        "inherited policy",
+        "folder path",
+        "recursive cte",
+        "with recursive"
+      ],
+      "intent_keywords": [
+        "which folders is this project in",
+        "show the ancestry of a gcp project",
+        "path from my project to the organization",
+        "what does this project inherit iam from"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "project_id"
+      ]
+    },
+    {
       "id": "google/cloudresourcemanager/projects-by-parent",
       "title": "GCP projects under an org or folder",
       "description": "Lists projects directly under a parent organization or folder with state, display name and labels; the fan-out dimension for any org-wide GCP audit.",
@@ -2240,6 +2403,47 @@
         "list gcp projects",
         "projects in my organization",
         "enumerate google projects"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "parent"
+      ]
+    },
+    {
+      "id": "google/cloudresourcemanager/projects-org-wide",
+      "title": "GCP projects at any depth under an org or folder",
+      "description": "Lists every project under an organization or folder at any folder depth, walking the folder tree with a recursive CTE, with the folder path each project sits in.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "cloudresourcemanager"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "projects",
+        "hierarchy",
+        "recursive",
+        "inventory"
+      ],
+      "keywords": [
+        "all projects",
+        "org wide project list",
+        "nested folders",
+        "project inventory",
+        "resource hierarchy",
+        "recursive cte",
+        "with recursive"
+      ],
+      "intent_keywords": [
+        "list every project in my gcp organization",
+        "all gcp projects including those in folders",
+        "which folder is each project in",
+        "projects under this folder and its subfolders",
+        "org wide gcp project inventory"
       ],
       "mutation": false,
       "verb": "select",
@@ -2472,6 +2676,47 @@
       "status": "stable",
       "required_params": [
         "project"
+      ]
+    },
+    {
+      "id": "google/storage/buckets-org-wide",
+      "title": "GCS buckets across every project under an org or folder",
+      "description": "Lists the Cloud Storage buckets in every project under an organization or folder at any folder depth, walking the folder tree with a recursive CTE.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "storage",
+        "cloudresourcemanager"
+      ],
+      "tags": [
+        "google",
+        "gcp",
+        "storage",
+        "hierarchy",
+        "recursive",
+        "inventory"
+      ],
+      "keywords": [
+        "org wide bucket inventory",
+        "all buckets",
+        "gcs inventory",
+        "every project",
+        "nested folders",
+        "recursive cte",
+        "with recursive"
+      ],
+      "intent_keywords": [
+        "list every gcs bucket in my organization",
+        "all cloud storage buckets across all projects",
+        "org wide bucket inventory",
+        "buckets in every project under this folder"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "parent"
       ]
     },
     {

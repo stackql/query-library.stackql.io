@@ -3,7 +3,7 @@
     "id": "aws",
     "title": "AWS",
     "description": "Cloud computing services by AWS.",
-    "count": 25,
+    "count": 27,
     "logo": "/img/providers/aws/favicon.ico"
   },
   {
@@ -38,7 +38,7 @@
     "id": "google",
     "title": "Google",
     "description": "Cloud computing services offered by Google.",
-    "count": 12,
+    "count": 16,
     "logo": "/img/providers/google/favicon.ico"
   }
 ]

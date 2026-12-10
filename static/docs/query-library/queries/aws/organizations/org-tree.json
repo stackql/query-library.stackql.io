@@ -1,0 +1,84 @@
+{
+  "id": "aws/organizations/org-tree",
+  "title": "AWS Organizations tree of OUs and accounts",
+  "description": "Walks an AWS organization from the root through every organizational unit at any depth with a recursive CTE, returning each OU with its name path and the accounts it directly contains.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "aws"
+  ],
+  "services": [
+    "organizations"
+  ],
+  "auth": [
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY"
+  ],
+  "permissions": [
+    "organizations:ListRoots",
+    "organizations:ListOrganizationalUnitsForParent",
+    "organizations:ListAccountsForParent"
+  ],
+  "params": [],
+  "outputs": [
+    {
+      "name": "depth",
+      "type": "integer",
+      "description": "Levels below the root, 0 for the root itself"
+    },
+    {
+      "name": "ou_path",
+      "type": "string",
+      "description": "OU names from the root down to the OU, joined with /"
+    },
+    {
+      "name": "ou_id",
+      "type": "string",
+      "description": "Root id (r-...) or OU id (ou-...)"
+    },
+    {
+      "name": "ou_name",
+      "type": "string",
+      "description": "Root or OU name"
+    },
+    {
+      "name": "account_id",
+      "type": "string",
+      "description": "Account directly in the OU, null for an OU with no accounts"
+    },
+    {
+      "name": "account_name",
+      "type": "string",
+      "description": "Account name"
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "description": "Account root user email"
+    },
+    {
+      "name": "state",
+      "type": "string",
+      "description": "PENDING_ACTIVATION, ACTIVE, SUSPENDED, PENDING_CLOSURE or CLOSED"
+    },
+    {
+      "name": "joined_method",
+      "type": "string",
+      "description": "INVITED or CREATED"
+    }
+  ],
+  "cost": {
+    "fan_out": "none",
+    "expensive": false,
+    "notes": "One OU list and one account list call per root and OU; a root with two nested OUs takes about 2 seconds"
+  },
+  "related": [
+    "aws/organizations/scps-inherited",
+    "aws/iam/users-list"
+  ],
+  "template": "WITH RECURSIVE org_units(ou_id, ou_name, ou_path, depth) AS (\nSELECT id AS ou_id, name AS ou_name, name AS ou_path, 0 AS depth\nFROM aws.organizations.roots\nWHERE region = 'us-east-1'\nUNION ALL\nSELECT u.id, u.name, o.ou_path || '/' || u.name, o.depth + 1\nFROM org_units AS o\nJOIN aws.organizations.organizational_units_for_parents AS u ON u.parent_id = o.ou_id\nWHERE u.region = 'us-east-1'\n)\nSELECT\no.depth,\no.ou_path,\no.ou_id,\no.ou_name,\na.id AS account_id,\na.name AS account_name,\na.email,\na.state,\na.joined_method\nFROM org_units AS o\nLEFT JOIN aws.organizations.accounts_for_parents AS a ON a.parent_id = o.ou_id AND a.region = 'us-east-1'\nORDER BY o.ou_path, a.name;",
+  "notes": "Organizations list operations can only be called from the management account or a member account that is a delegated administrator; from any other account the root listing fails. Organizations is a global service served from us-east-1, so region = 'us-east-1' is endpoint routing, not a filter. The walk ends when an iteration finds no child OUs, and OU trees cannot contain cycles, so UNION ALL is safe. The account state column replaces status, which AWS has announced for retirement; use state. ou_path is built from OU names, and OUs under different parents can share a name, so ou_id is the stable key. The accounts_for_parents paths column holds each account's path of ids, such as o-<org_id>/r-<root_id>/<account_id>/, when ids are needed instead of names. The query uses one set of credentials for the whole walk: account ids found along the way do not switch credentials. Through the stackql MCP server, run_select_query classifies WITH RECURSIVE as unknown: read_only mode refuses it, safe and delete_safe ask for approval, and full_access runs it.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/aws/organizations/org-tree",
+  "last_verified": "2026-12-11"
+}
