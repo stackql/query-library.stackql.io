@@ -57,5 +57,5 @@
   "template": "SELECT\nendpoint,\nJSON_EXTRACT(geography, '$.item.name') as country,\nopt_in_status,\nregion_name\nFROM aws.ec2.regions\nWHERE region = '{{seed_region}}';",
   "notes": "region is a routing parameter, not a filter: the call is account-global and any enabled region answers for all of them. The default result contains only regions enabled for the account (opt_in_status opt-in-not-required or opted-in), so no client-side exclusion is needed before fanning out with WHERE region IN (...). With all_regions = true the result adds not-opted-in regions. geography is a JSON object; extract the country with JSON_EXTRACT(geography, '$.item.name') on the default SQLite backend or json_extract_path_text(geography::json, 'item', 'name') on PostgreSQL.",
   "doc_url": "https://stackql.io/docs/query-library/queries/aws/ec2/regions-enabled",
-  "last_verified": "2026-07-29"
+  "last_verified": "2026-12-10"
 }

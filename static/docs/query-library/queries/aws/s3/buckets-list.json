@@ -62,7 +62,7 @@
   "template": "SELECT name, bucket_region, bucket_arn, creation_date\nFROM aws.s3.buckets\nWHERE region = '{{region}}'\nAND \"max-buckets\" = 1000;",
   "notes": "The \"max-buckets\" predicate is load-bearing and not just a page size: AWS only populates BucketRegion when the list request carries at least one optional query parameter, so without it every bucket returns a null region while still listing correctly. Quote the column name - the hyphen makes it an invalid bare identifier. 1000 is the API maximum; supplying prefix instead has the same region-populating effect. There is no aws.s3.buckets_list_only resource - the awscc provider exposes awscc.s3.buckets_list_only, but this native call already returns names, ARNs, regions and creation dates in one request, so it is the better enumeration. Pair with aws/s3/bucket-detail for per-bucket configuration, one request per bucket.",
   "doc_url": "https://stackql.io/docs/query-library/queries/aws/s3/buckets-list",
-  "last_verified": "2026-07-29",
+  "last_verified": "2026-12-10",
   "author": "Jeffrey Aven",
   "author_company": "StackQL Studios"
 }

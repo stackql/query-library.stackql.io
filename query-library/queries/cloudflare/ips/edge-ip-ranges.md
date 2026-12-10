@@ -26,7 +26,7 @@ cost:
   notes: Single unauthenticated call; the list changes rarely
 related:
   - cloudflare/zones/zones-list
-last_verified: "2026-07-30"
+last_verified: "2026-12-10"
 ---
 
 Returns Cloudflare's published edge IP ranges, one CIDR per row across both

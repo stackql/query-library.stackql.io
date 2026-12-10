@@ -42,7 +42,7 @@ related:
   - aws/s3/public-access-audit
 author: Jeffrey Aven
 author_company: StackQL Studios
-last_verified: "2026-07-29"
+last_verified: "2026-12-10"
 ---
 
 Enumerates every S3 bucket in the account in a single call. Bucket listing is

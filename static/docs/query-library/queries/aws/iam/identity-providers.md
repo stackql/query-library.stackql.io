@@ -26,7 +26,7 @@ cost:
   expensive: false
 related:
   - aws/iam/roles-external-trust
-last_verified: "2026-07-29"
+last_verified: "2026-12-10"
 ---
 
 Inventories every federated identity provider registered in the account, both
