@@ -1,0 +1,95 @@
+{
+  "id": "github/repos/multi-repo-contributors",
+  "title": "GitHub contributors across multiple repositories",
+  "description": "Combines contributor commit counts from three repositories under one owner into a single ranked leaderboard with each contributor's share and the number of repositories they contribute to.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "github"
+  ],
+  "services": [
+    "repos"
+  ],
+  "auth": [
+    "STACKQL_GITHUB_USERNAME",
+    "STACKQL_GITHUB_PASSWORD"
+  ],
+  "params": [
+    {
+      "name": "owner",
+      "type": "identifier",
+      "required": true,
+      "description": "Owner (organization or user) of all three repositories",
+      "example": "stackql"
+    },
+    {
+      "name": "repo_1",
+      "type": "identifier",
+      "required": true,
+      "description": "First repository name",
+      "example": "stackql"
+    },
+    {
+      "name": "repo_2",
+      "type": "identifier",
+      "required": true,
+      "description": "Second repository name, distinct from the others",
+      "example": "stackql-deploy"
+    },
+    {
+      "name": "repo_3",
+      "type": "identifier",
+      "required": true,
+      "description": "Third repository name, distinct from the others",
+      "example": "stackql-provider-registry"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "contribution_rank",
+      "type": "integer",
+      "description": "Dense position by combined contribution count, ties sharing a rank"
+    },
+    {
+      "name": "login",
+      "type": "string",
+      "description": "Contributor login"
+    },
+    {
+      "name": "total_contributions",
+      "type": "integer",
+      "description": "Commits attributed to the contributor across all listed repositories"
+    },
+    {
+      "name": "repos_contributed_to",
+      "type": "integer",
+      "description": "Number of the listed repositories the contributor appears in"
+    },
+    {
+      "name": "pct_of_total",
+      "type": "number",
+      "description": "Share of all combined contributions, as a percentage"
+    },
+    {
+      "name": "html_url",
+      "type": "string",
+      "description": "Profile URL of the contributor"
+    }
+  ],
+  "cost": {
+    "fan_out": "none",
+    "expensive": false,
+    "notes": "One request per repository in the IN list, each paginated transparently"
+  },
+  "related": [
+    "github/repos/contributor-analytics",
+    "github/repos/org-repos-list"
+  ],
+  "template": "SELECT\nDENSE_RANK() OVER (ORDER BY SUM(contributions) DESC) as contribution_rank,\nlogin,\nSUM(contributions) as total_contributions,\nCOUNT(DISTINCT repo) as repos_contributed_to,\nROUND(100.0 * SUM(contributions) / SUM(SUM(contributions)) OVER (), 2) as pct_of_total,\nMAX(html_url) as html_url\nFROM github.repos.contributors\nWHERE owner = '{{owner}}'\nAND repo IN ('{{repo_1}}', '{{repo_2}}', '{{repo_3}}')\nGROUP BY login\nORDER BY total_contributions DESC;",
+  "notes": "An IN list on the repo parameter makes one API request per value and fills the repo column with the value each row came from, so no UNION ALL is needed for repositories under the same owner. The template takes three repositories; for a different number add or remove values in the IN list. Never repeat a repository to fill a slot: each value is a separate request, so a repeated repository's contributions are counted twice. For repositories under different owners, UNION ALL one SELECT per owner and repository instead. Contributors are matched across repositories by login. Bot accounts such as dependabot[bot] and github-actions[bot] appear as contributors; add AND login NOT LIKE '%[bot]' to rank people only. pct_of_total divides by the combined total with SUM(SUM(contributions)) OVER (), a window over the grouped result. The counts come from the same contributors endpoint as github/repos/contributor-analytics and carry the same caveats.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/github/repos/multi-repo-contributors",
+  "last_verified": "2026-12-10",
+  "author": "Jeffrey Aven",
+  "author_company": "StackQL Studios"
+}

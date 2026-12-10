@@ -49,6 +49,7 @@ related:
   - github/repos/commit-activity-trend
   - github/repos/release-cadence
   - github/repos/org-repos-list
+  - github/repos/multi-repo-contributors
 last_verified: "2026-07-29"
 ---
 
@@ -105,7 +106,8 @@ contributions,
 RANK() OVER (ORDER BY contributions DESC) as rank,
 DENSE_RANK() OVER (ORDER BY contributions DESC) as dense_rank,
 ROW_NUMBER() OVER (ORDER BY contributions DESC) as row_num,
-ROUND(PERCENT_RANK() OVER (ORDER BY contributions), 3) as percentile
+ROUND(PERCENT_RANK() OVER (ORDER BY contributions), 3) as percentile,
+ROUND(CUME_DIST() OVER (ORDER BY contributions), 3) as cumulative_dist
 FROM github.repos.contributors
 WHERE owner = '{{owner}}'
 AND repo = '{{repo}}';
@@ -120,7 +122,9 @@ is correct SQL, not a defect, but it makes the column unsuitable as a
 sequence number. Use ROW_NUMBER for that. RANK leaves gaps after a tie while
 DENSE_RANK does not, and ROW_NUMBER breaks ties arbitrarily; the template
 uses DENSE_RANK so equal contributors read as equal. PERCENT_RANK orders
-ascending, so the largest contributor scores 1. The contributors endpoint
+ascending, so the largest contributor scores 1. CUME_DIST is the fraction of
+contributors with a count at or below the row's, so unlike PERCENT_RANK it is
+never 0 and tied contributors share a value. The contributors endpoint
 counts commits to the default branch only and excludes merge commits, so the
 totals will not match a repository's full commit history. Anonymous
 contributors are omitted unless requested.
