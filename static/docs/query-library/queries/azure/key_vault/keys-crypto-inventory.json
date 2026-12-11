@@ -1,0 +1,131 @@
+{
+  "id": "azure/key_vault/keys-crypto-inventory",
+  "title": "Key Vault key types and sizes for cryptographic inventory",
+  "description": "Inventories the keys in one Azure key vault with key type, RSA size or elliptic curve, permitted operations and attributes, classified as classical public-key with a CNSA suite listing.",
+  "mutation": false,
+  "verb": "select",
+  "status": "draft",
+  "providers": [
+    "azure"
+  ],
+  "services": [
+    "key_vault"
+  ],
+  "auth": [
+    "AZURE_TENANT_ID",
+    "AZURE_CLIENT_ID",
+    "AZURE_CLIENT_SECRET"
+  ],
+  "permissions": [
+    "Microsoft.KeyVault/vaults/keys/read"
+  ],
+  "params": [
+    {
+      "name": "subscription_id",
+      "type": "string",
+      "required": true,
+      "description": "Subscription that holds the key vault",
+      "example": "00000000-0000-0000-0000-000000000000",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    {
+      "name": "resource_group_name",
+      "type": "string",
+      "required": true,
+      "description": "Resource group of the key vault",
+      "example": "my-resource-group"
+    },
+    {
+      "name": "vault_name",
+      "type": "string",
+      "required": true,
+      "description": "Name of the key vault whose keys are inventoried",
+      "example": "my-key-vault"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "provider",
+      "type": "string",
+      "description": "Always azure; lets results stack with other families"
+    },
+    {
+      "name": "asset_type",
+      "type": "string",
+      "description": "Always related-crypto-material, the CycloneDX CBOM asset type for keys"
+    },
+    {
+      "name": "asset_id",
+      "type": "string",
+      "description": "Resource id of the key"
+    },
+    {
+      "name": "location",
+      "type": "string",
+      "description": "Azure region of the key vault"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Key name"
+    },
+    {
+      "name": "algorithm_raw",
+      "type": "string",
+      "description": "Key type exactly as reported - RSA, RSA-HSM, EC or EC-HSM"
+    },
+    {
+      "name": "algorithm",
+      "type": "string",
+      "description": "Normalised algorithm - RSA or EC; null when the key type is not recognised"
+    },
+    {
+      "name": "parameter_set_identifier",
+      "type": "string",
+      "description": "RSA key size in bits (2048, 3072 or 4096); null for elliptic curve keys and for any other size"
+    },
+    {
+      "name": "elliptic_curve",
+      "type": "string",
+      "description": "Curve for elliptic curve keys (P-256, P-384, P-521, secp256k1); null otherwise"
+    },
+    {
+      "name": "key_usage",
+      "type": "string",
+      "description": "Permitted key operations, as returned"
+    },
+    {
+      "name": "attributes",
+      "type": "string",
+      "description": "Key attributes as returned, including enabled, created, not-before and expiry times"
+    },
+    {
+      "name": "key_uri",
+      "type": "string",
+      "description": "Data-plane URI of the key"
+    },
+    {
+      "name": "crypto_class",
+      "type": "string",
+      "description": "classical-public-key for RSA and elliptic curve key types; review when the key type is null or not recognised"
+    },
+    {
+      "name": "cnsa_suite",
+      "type": "string",
+      "description": "cnsa-1.0 for RSA 3072, RSA 4096 and P-384, not-listed for RSA 2048, P-256, P-521 and secp256k1; review when the type, size or curve is null or not recognised"
+    }
+  ],
+  "cost": {
+    "fan_out": "none",
+    "expensive": false,
+    "notes": "One keys list call for the vault, paginated"
+  },
+  "related": [
+    "azure/key_vault/vaults-recoverable-cis",
+    "aws/kms/keys-crypto-inventory",
+    "google/cloudkms/crypto-keys-crypto-inventory"
+  ],
+  "template": "SELECT\n'azure' as provider,\n'related-crypto-material' as asset_type,\nid as asset_id,\nlocation,\nname,\nkty as algorithm_raw,\nCASE\nWHEN (kty = 'RSA' OR kty = 'RSA-HSM') THEN 'RSA'\nWHEN (kty = 'EC' OR kty = 'EC-HSM') THEN 'EC'\nELSE NULL END as algorithm,\nCASE\nWHEN (kty = 'RSA' OR kty = 'RSA-HSM') AND key_size = 2048 THEN '2048'\nWHEN (kty = 'RSA' OR kty = 'RSA-HSM') AND key_size = 3072 THEN '3072'\nWHEN (kty = 'RSA' OR kty = 'RSA-HSM') AND key_size = 4096 THEN '4096'\nELSE NULL END as parameter_set_identifier,\nCASE\nWHEN (kty = 'EC' OR kty = 'EC-HSM') AND curve_name = 'P-256' THEN 'P-256'\nWHEN (kty = 'EC' OR kty = 'EC-HSM') AND curve_name = 'P-384' THEN 'P-384'\nWHEN (kty = 'EC' OR kty = 'EC-HSM') AND curve_name = 'P-521' THEN 'P-521'\nWHEN (kty = 'EC' OR kty = 'EC-HSM') AND curve_name = 'P-256K' THEN 'secp256k1'\nELSE NULL END as elliptic_curve,\nkey_ops as key_usage,\nattributes,\nkey_uri,\nCASE\nWHEN (kty = 'RSA' OR kty = 'RSA-HSM') OR (kty = 'EC' OR kty = 'EC-HSM') THEN 'classical-public-key'\nELSE 'review' END as crypto_class,\nCASE\nWHEN (kty = 'RSA' OR kty = 'RSA-HSM') AND (key_size = 3072 OR key_size = 4096) THEN 'cnsa-1.0'\nWHEN (kty = 'EC' OR kty = 'EC-HSM') AND curve_name = 'P-384' THEN 'cnsa-1.0'\nWHEN (kty = 'RSA' OR kty = 'RSA-HSM') AND key_size = 2048 THEN 'not-listed'\nWHEN (kty = 'EC' OR kty = 'EC-HSM') AND (curve_name = 'P-256' OR curve_name = 'P-521' OR curve_name = 'P-256K') THEN 'not-listed'\nELSE 'review' END as cnsa_suite\nFROM azure.key_vault.keys\nWHERE subscription_id = '{{subscription_id}}'\nAND resource_group_name = '{{resource_group_name}}'\nAND vault_name = '{{vault_name}}';",
+  "notes": "Keys are listed per vault, so this is a query for one vault; list the vaults of a subscription first (azure.key_vault.vaults) and run it for each. The two verdict columns answer different questions and should not be merged. crypto_class is classical-public-key for the four key types the provider schema names for vault keys (RSA, RSA-HSM, EC and EC-HSM), so every key is in scope for post-quantum migration whatever its size; a null or unrecognised key type returns review and a null algorithm, never a passing value. cnsa_suite says only whether the algorithm and parameter are listed in the appendix of the NSA Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026): Table I, CNSA 2.0, lists ML-KEM-1024, ML-DSA-87 and AES-256; Table II, CNSA 1.0, lists ECDH and ECDSA on P-384 and RSA with a 3072-bit minimum modulus; anything else is not-listed. So RSA of 3072 or 4096 bits and EC on P-384 are cnsa-1.0, and RSA 2048, P-256, P-521 and P-256K (secp256k1) are not-listed; P-521 is not-listed because neither table names it. A key whose size or curve is missing from the list response, or is a value this entry does not list, is review. Not visible here: keys in a Managed HSM, including symmetric oct keys (a different resource, azure.key_vault.managed_hsm_keys); older versions of each key; secrets and certificates held in the vault, whose key material this call does not describe; how imported key material was generated; and any key on a host or inside an application. Status is draft: there are no Azure credentials in the verification environment, so the query was planned by stackql, which resolved every selected column against the provider schema, but stopped at authentication and has never been executed; the values the CASE branches on come from the provider schema. Written against stackql v1.2.1028 and azure provider v26.07.00420.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/azure/key_vault/keys-crypto-inventory"
+}

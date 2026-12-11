@@ -85,7 +85,8 @@
   },
   "related": [
     "azure/resource/resource-groups-lifecycle",
-    "azure/storage/storage-accounts-cis"
+    "azure/storage/storage-accounts-cis",
+    "azure/key_vault/keys-crypto-inventory"
   ],
   "template": "SELECT\nname,\nlocation,\nenable_soft_delete,\nsoft_delete_retention_in_days,\nenable_purge_protection,\npublic_network_access,\nCASE WHEN enable_soft_delete = 1 OR enable_soft_delete = 'true' THEN 'PASS' ELSE 'FAIL' END as cis_soft_delete,\nCASE WHEN enable_purge_protection = 1 OR enable_purge_protection = 'true' THEN 'PASS' ELSE 'FAIL' END as cis_purge_protection\nFROM azure.key_vault.vaults\nWHERE subscription_id = '{{subscription_id}}'\nAND resource_group_name = '{{resource_group_name}}';",
   "notes": "The resource_group_name predicate is required, not optional: filtering by subscription_id alone routes to the generic subscription resources list, which returns every resource type with no vault properties, so every verdict would read FAIL. To sweep a subscription, list its resource groups first and run this once per group. Per the Key Vault API, a vault created without an explicit enableSoftDelete value gets soft delete enabled, and neither soft delete nor purge protection can be turned off once enabled. Purge protection does not accept false, so a vault without it returns null in enable_purge_protection and correctly fails; it is only effective when soft delete is also enabled. Boolean columns are stored as 1/0 on the default SQLite backend; comparing against both 1 and 'true' keeps the checks robust across backends, written as OR chains because the stackql planner rejects IN lists inside a CASE in the SELECT list. Managed HSMs are a separate resource and are not covered. An empty result means the resource group has no key vaults.",

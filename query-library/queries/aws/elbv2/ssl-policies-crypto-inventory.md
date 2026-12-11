@@ -64,6 +64,7 @@ cost:
 related:
   - aws/kms/keys-crypto-inventory
   - aws/ec2/regions-enabled
+  - aws/elbv2/listeners-crypto-inventory
 ---
 
 Lists the predefined TLS security policies Elastic Load Balancing offers in a

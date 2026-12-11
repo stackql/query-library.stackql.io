@@ -3,21 +3,21 @@
     "id": "aws",
     "title": "AWS",
     "description": "Cloud computing services by AWS.",
-    "count": 29,
+    "count": 40,
     "logo": "/img/providers/aws/favicon.ico"
   },
   {
     "id": "azure",
     "title": "Microsoft Azure",
     "description": "Cloud computing services offered by Microsoft.",
-    "count": 11,
+    "count": 16,
     "logo": "/img/providers/azure/favicon.ico"
   },
   {
     "id": "cloudflare",
     "title": "Cloudflare",
     "description": "CDN, DNS, security and edge compute platform.",
-    "count": 6,
+    "count": 9,
     "logo": "/img/providers/cloudflare/favicon.ico"
   },
   {
@@ -31,14 +31,14 @@
     "id": "github",
     "title": "GitHub",
     "description": "Web-based version-control and collaboration.",
-    "count": 12,
+    "count": 14,
     "logo": "/img/providers/github/favicon.ico"
   },
   {
     "id": "google",
     "title": "Google",
     "description": "Cloud computing services offered by Google.",
-    "count": 16,
+    "count": 22,
     "logo": "/img/providers/google/favicon.ico"
   }
 ]

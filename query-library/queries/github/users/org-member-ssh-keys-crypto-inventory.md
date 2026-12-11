@@ -70,6 +70,8 @@ related:
   - github/orgs/org-security-settings-cis
   - github/repos/org-repos-list
   - aws/kms/keys-crypto-inventory
+  - github/repos/deploy-keys-crypto-inventory
+  - github/users/org-member-ssh-signing-keys-crypto-inventory
 ---
 
 Lists the SSH authentication keys registered by the members of a GitHub

@@ -60,6 +60,7 @@ cost:
 related:
   - azure/storage/storage-account-provision
   - azure/subscription/subscriptions-list
+  - azure/key_vault/keys-crypto-inventory
 ---
 
 Scores every storage account in a subscription against three CIS Microsoft

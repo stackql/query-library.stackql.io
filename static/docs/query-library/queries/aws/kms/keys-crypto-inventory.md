@@ -16,6 +16,7 @@ intent_keywords:
   - cnsa 2.0 check for kms keys
   - build a cbom of aws kms keys
   - which kms keys are asymmetric
+  - post-quantum readiness inventory for aws
 auth: [AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY]
 permissions: ["kms:ListKeys", "kms:DescribeKey"]
 params:
@@ -81,6 +82,9 @@ related:
   - aws/elbv2/ssl-policies-crypto-inventory
   - aws/ec2/regions-enabled
   - aws/ec2/ebs-default-encryption-cis
+  - aws/acm/certificates-crypto-inventory
+  - aws/ec2/key-pairs-crypto-inventory
+  - google/cloudkms/crypto-keys-crypto-inventory
 ---
 
 Inventories the KMS keys in one region as the starting point of a

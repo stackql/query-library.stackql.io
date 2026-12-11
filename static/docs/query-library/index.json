@@ -1,6 +1,171 @@
 {
-  "build_id": "ql-78a9b89fdb356dc1",
+  "build_id": "ql-9c6552c3002bd024",
   "entries": [
+    {
+      "id": "aws/acm/certificates-crypto-inventory",
+      "title": "ACM certificate key algorithms for cryptographic inventory",
+      "description": "Inventories ACM certificates of every key type in a region with key algorithm, size or curve, validity dates, status and type, classified as classical public-key with a CNSA suite listing.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "acm"
+      ],
+      "tags": [
+        "aws",
+        "acm",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "inventory",
+        "crypto-inventory",
+        "crypto-certificates"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "tls certificate",
+        "ssl certificate",
+        "certificate manager",
+        "key algorithm",
+        "RSA",
+        "elliptic curve",
+        "certificate expiry",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of acm certificates",
+        "which acm certificates use rsa 2048",
+        "list acm certificate key algorithms",
+        "which tls certificates in aws are not post-quantum",
+        "cnsa check for acm certificates",
+        "which acm certificates use elliptic curve keys"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
+      "id": "aws/acm_pca/certificate-authorities-crypto-inventory",
+      "title": "Private CA key and signing algorithms for cryptographic inventory",
+      "description": "Inventories AWS Private CA certificate authorities in a region with key algorithm, signing algorithm, subject, validity, status and type, classified as post-quantum or classical public-key with a CNSA suite listing.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "acm_pca"
+      ],
+      "tags": [
+        "aws",
+        "acm_pca",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "inventory",
+        "identity",
+        "crypto-inventory",
+        "crypto-certificates"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "private ca",
+        "certificate authority",
+        "root ca",
+        "subordinate ca",
+        "pki",
+        "ML-DSA",
+        "signing algorithm",
+        "RSA",
+        "elliptic curve",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of aws private certificate authorities",
+        "which private cas use rsa 2048",
+        "list aws private ca key algorithms",
+        "do we have any post-quantum certificate authorities in aws",
+        "cnsa check for aws private ca",
+        "what signing algorithm does my private ca use"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
+      "id": "aws/apigateway/domain-names-crypto-inventory",
+      "title": "API Gateway custom domain TLS policies and key exchange",
+      "description": "Inventories API Gateway REST API custom domain names in a region with each domain's TLS security policy, minimum TLS version, certificate and whether the policy offers hybrid post-quantum key exchange.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "apigateway"
+      ],
+      "tags": [
+        "aws",
+        "apigateway",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ML-KEM",
+        "hybrid key exchange",
+        "tls 1.3",
+        "security policy",
+        "custom domain",
+        "rest api",
+        "api gateway",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "which api gateway domains use a post-quantum tls policy",
+        "crypto inventory of api gateway custom domains",
+        "which api gateway custom domains still allow tls 1.0",
+        "list api gateway domain name security policies",
+        "what tls policy is on my api gateway custom domain"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "region"
+      ]
+    },
     {
       "id": "aws/cloud_control/resource-request-by-token",
       "title": "Cloud Control resource request by token",
@@ -71,6 +236,60 @@
         "region",
         "operation",
         "operation_status"
+      ]
+    },
+    {
+      "id": "aws/cloudfront/distribution-crypto-inventory",
+      "title": "CloudFront distribution viewer TLS policy and key exchange",
+      "description": "Returns the viewer TLS configuration of one CloudFront distribution - security policy, minimum TLS version, certificate source and whether hybrid post-quantum key exchange is offered.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "cloudfront"
+      ],
+      "tags": [
+        "aws",
+        "cloudfront",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ML-KEM",
+        "hybrid key exchange",
+        "X25519MLKEM768",
+        "tls 1.3",
+        "security policy",
+        "viewer certificate",
+        "minimum protocol version",
+        "cdn",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "what tls policy does my cloudfront distribution use",
+        "does my cloudfront distribution support post-quantum key exchange",
+        "crypto inventory of a cloudfront distribution",
+        "which minimum tls version does cloudfront allow for my distribution",
+        "is my cloudfront distribution still allowing tls 1.0"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "distribution_id"
       ]
     },
     {
@@ -301,6 +520,59 @@
       ]
     },
     {
+      "id": "aws/ec2/key-pairs-crypto-inventory",
+      "title": "EC2 key pair algorithms for cryptographic inventory",
+      "description": "Inventories the EC2 key pairs in a region with key type, RSA key size derived from the public key, fingerprint and creation time, classified as classical public-key with a CNSA suite listing.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "ec2"
+      ],
+      "tags": [
+        "aws",
+        "ec2",
+        "security",
+        "cspm",
+        "compliance",
+        "inventory",
+        "identity",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ssh keys",
+        "key pair",
+        "RSA",
+        "ed25519",
+        "key size",
+        "instance access",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of ec2 key pairs",
+        "which ec2 key pairs are rsa 2048",
+        "list ec2 key pair algorithms and key sizes",
+        "which ssh key pairs in aws are not post-quantum",
+        "do we have ed25519 or rsa key pairs in ec2",
+        "cnsa check for ec2 key pairs"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
       "id": "aws/ec2/regions-enabled",
       "title": "Enabled AWS regions",
       "description": "Lists the AWS regions enabled for the account with endpoint, country and opt-in status; the valid fan-out list for region-swept queries.",
@@ -368,6 +640,116 @@
       "mutation": false,
       "verb": "select",
       "status": "stable",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
+      "id": "aws/ec2/vpn-connections-crypto-inventory",
+      "title": "Site-to-Site VPN connections with IPsec tunnel options",
+      "description": "Inventories Site-to-Site VPN connections in a region with their gateways, state and the raw tunnel options that carry IKE versions and Diffie-Hellman groups, for manual key exchange review.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "ec2"
+      ],
+      "tags": [
+        "aws",
+        "ec2",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ipsec",
+        "ike",
+        "ikev2",
+        "diffie-hellman",
+        "dh group",
+        "site-to-site vpn",
+        "vpn tunnel",
+        "key exchange",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of aws vpn connections",
+        "which diffie-hellman groups do my aws vpn tunnels use",
+        "list site-to-site vpn connections and their ipsec options",
+        "which vpn tunnels still allow ikev1",
+        "what key exchange do my aws vpn tunnels use"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
+      "id": "aws/elbv2/listeners-crypto-inventory",
+      "title": "Load balancer TLS listeners with security policy and key exchange",
+      "description": "Inventories the HTTPS and TLS listeners on Application and Network Load Balancers in a region with each listener's security policy, certificates and whether the policy offers hybrid post-quantum key exchange.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "elbv2"
+      ],
+      "tags": [
+        "aws",
+        "elbv2",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ML-KEM",
+        "hybrid key exchange",
+        "tls 1.3",
+        "ssl policy",
+        "security policy",
+        "alb",
+        "nlb",
+        "https listener",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "which load balancer listeners use a post-quantum tls policy",
+        "crypto inventory of aws load balancer listeners",
+        "which alb listeners are not on a pq security policy",
+        "list tls security policies in use on my load balancers",
+        "which https listeners still use an old ssl policy"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
       "required_params": [
         "region"
       ]
@@ -718,7 +1100,8 @@
         "list kms key algorithms and key specs",
         "cnsa 2.0 check for kms keys",
         "build a cbom of aws kms keys",
-        "which kms keys are asymmetric"
+        "which kms keys are asymmetric",
+        "post-quantum readiness inventory for aws"
       ],
       "mutation": false,
       "verb": "select",
@@ -954,6 +1337,114 @@
       ]
     },
     {
+      "id": "aws/rds/ca-certificates-crypto-inventory",
+      "title": "RDS certificate authorities with key algorithm and validity",
+      "description": "Lists the certificate authorities RDS offers in a region for database server certificates, with each CA's key algorithm and size, validity period and whether it is the account default override.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "rds"
+      ],
+      "tags": [
+        "aws",
+        "rds",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "reference",
+        "crypto-inventory",
+        "crypto-certificates"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "rds ca",
+        "certificate authority",
+        "database tls",
+        "rds-ca-rsa2048-g1",
+        "rds-ca-ecc384-g1",
+        "server certificate",
+        "RSA",
+        "ECC",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "which certificate authorities does rds offer",
+        "what key algorithm do the rds certificate authorities use",
+        "crypto inventory of rds certificate authorities",
+        "when do the rds ca certificates expire",
+        "is the rds ca rsa 2048 or rsa 4096"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
+      "id": "aws/rds/db-instances-crypto-inventory",
+      "title": "RDS instance server certificate authorities",
+      "description": "Inventories RDS DB instances in a region with the certificate authority that signs each instance's server certificate, the CA key algorithm and size, and the certificate details RDS reports.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "rds"
+      ],
+      "tags": [
+        "aws",
+        "rds",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "inventory",
+        "crypto-inventory",
+        "crypto-certificates"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "rds ca",
+        "certificate authority",
+        "database tls",
+        "server certificate",
+        "rds-ca-rsa2048-g1",
+        "ca rotation",
+        "RSA",
+        "ECC",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "which certificate authority does each rds instance use",
+        "crypto inventory of rds database certificates",
+        "which rds instances are still on the rsa 2048 ca",
+        "list rds instances by ca certificate identifier",
+        "when does my rds instance certificate expire"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
       "id": "aws/s3/bucket-detail",
       "title": "S3 bucket security detail",
       "description": "Full security configuration for one bucket: public access block, encryption, versioning, ownership controls and logging.",
@@ -1058,6 +1549,109 @@
       ]
     },
     {
+      "id": "aws/signer/signing-platforms-crypto-inventory",
+      "title": "AWS Signer platforms with signing and hash algorithms",
+      "description": "Lists the AWS Signer signing platforms available in a region with each platform's default and allowed signature algorithms and hash algorithms, classified as classical public-key or review.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "signer"
+      ],
+      "tags": [
+        "aws",
+        "signer",
+        "security",
+        "compliance",
+        "reference",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "code signing",
+        "signature algorithm",
+        "ECDSA",
+        "RSA",
+        "hash algorithm",
+        "lambda code signing",
+        "container image signing",
+        "notation",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "which signing algorithms does aws signer support",
+        "crypto inventory of aws code signing platforms",
+        "what algorithm does lambda code signing use",
+        "does aws signer support post-quantum signatures",
+        "list aws signer platforms and their hash algorithms"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
+      "id": "aws/signer/signing-profiles-crypto-inventory",
+      "title": "AWS Signer signing profiles with platform signature algorithms",
+      "description": "Inventories AWS Signer signing profiles in a region with each profile's platform, status, signing material and the platform's default and allowed signature and hash algorithms.",
+      "providers": [
+        "aws"
+      ],
+      "services": [
+        "signer"
+      ],
+      "tags": [
+        "aws",
+        "signer",
+        "security",
+        "compliance",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "code signing",
+        "signing profile",
+        "signature algorithm",
+        "ECDSA",
+        "RSA",
+        "lambda code signing",
+        "container image signing",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of aws signer signing profiles",
+        "which signature algorithm do my code signing profiles use",
+        "list aws signer signing profiles and their platforms",
+        "which signing profiles are not post-quantum",
+        "what algorithm signs my lambda code"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "region"
+      ]
+    },
+    {
       "id": "aws/tagging/resources-by-tag",
       "title": "Find AWS resource identifiers by tag",
       "description": "Resolves identifiers for ID-centric AWS resource types by querying the tagging API with a resource type and tag filter; returns ARNs, extracted ids and tags.",
@@ -1093,6 +1687,56 @@
         "resource_type",
         "tag_key",
         "tag_value"
+      ]
+    },
+    {
+      "id": "azure/compute/ssh-public-keys-crypto-inventory",
+      "title": "Azure SSH public key algorithms for cryptographic inventory",
+      "description": "Inventories the SSH public key resources in a subscription with key type and RSA size derived from the public key, classified as classical public-key with a CNSA suite listing.",
+      "providers": [
+        "azure"
+      ],
+      "services": [
+        "compute"
+      ],
+      "tags": [
+        "azure",
+        "compute",
+        "security",
+        "identity",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ssh keys",
+        "ssh public key",
+        "RSA",
+        "ed25519",
+        "virtual machine access",
+        "key size",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of azure ssh public keys",
+        "which azure ssh keys are rsa",
+        "list azure ssh public key resources and their key types",
+        "which azure ssh keys are not post-quantum",
+        "cnsa check for azure ssh keys"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "subscription_id"
       ]
     },
     {
@@ -1206,6 +1850,62 @@
       ]
     },
     {
+      "id": "azure/key_vault/keys-crypto-inventory",
+      "title": "Key Vault key types and sizes for cryptographic inventory",
+      "description": "Inventories the keys in one Azure key vault with key type, RSA size or elliptic curve, permitted operations and attributes, classified as classical public-key with a CNSA suite listing.",
+      "providers": [
+        "azure"
+      ],
+      "services": [
+        "key_vault"
+      ],
+      "tags": [
+        "azure",
+        "key_vault",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "key vault",
+        "key type",
+        "kty",
+        "RSA",
+        "elliptic curve",
+        "hsm keys",
+        "asymmetric keys",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of azure key vault keys",
+        "which key vault keys are rsa 2048",
+        "list azure key vault key types and sizes",
+        "which azure keys are not post-quantum",
+        "cnsa check for azure key vault keys",
+        "post-quantum readiness inventory for azure"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "subscription_id",
+        "resource_group_name",
+        "vault_name"
+      ]
+    },
+    {
       "id": "azure/key_vault/vaults-recoverable-cis",
       "title": "Azure key vaults without soft delete or purge protection",
       "description": "Assesses the key vaults in a resource group against the CIS Microsoft Azure Foundations Benchmark key vault recoverability control, returning soft delete and purge protection settings with PASS/FAIL verdicts.",
@@ -1243,6 +1943,60 @@
       "required_params": [
         "subscription_id",
         "resource_group_name"
+      ]
+    },
+    {
+      "id": "azure/network/application-gateways-crypto-inventory",
+      "title": "Application Gateway TLS policies and protocol floor",
+      "description": "Inventories the application gateways in a subscription with each gateway's TLS policy type, policy name, minimum protocol version and cipher suites, for a protocol floor and key exchange review.",
+      "providers": [
+        "azure"
+      ],
+      "services": [
+        "network"
+      ],
+      "tags": [
+        "azure",
+        "network",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ssl policy",
+        "tls policy",
+        "minimum protocol version",
+        "tls 1.3",
+        "application gateway",
+        "cipher suites",
+        "predefined policy",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "which application gateways allow tls 1.0",
+        "crypto inventory of azure application gateways",
+        "what tls policy do my application gateways use",
+        "list application gateway ssl policies",
+        "which application gateways use a custom tls policy"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "subscription_id"
       ]
     },
     {
@@ -1361,6 +2115,63 @@
       ]
     },
     {
+      "id": "azure/network/vpn-connections-crypto-inventory",
+      "title": "VPN gateway connections with IKE version and IPsec policy",
+      "description": "Inventories the virtual network gateway connections in a resource group with connection type, IKE version, status and any custom IPsec policy, including its Diffie-Hellman and PFS groups.",
+      "providers": [
+        "azure"
+      ],
+      "services": [
+        "network"
+      ],
+      "tags": [
+        "azure",
+        "network",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ipsec",
+        "ike",
+        "ikev2",
+        "diffie-hellman",
+        "dh group",
+        "pfs",
+        "vpn gateway",
+        "site-to-site vpn",
+        "key exchange",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of azure vpn connections",
+        "which diffie-hellman groups do my azure vpn connections use",
+        "list azure vpn gateway connections and their ipsec policies",
+        "which azure vpn connections still use ikev1",
+        "what key exchange do my azure vpn tunnels use"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "subscription_id",
+        "resource_group_name"
+      ]
+    },
+    {
       "id": "azure/resource/resource-groups-lifecycle",
       "title": "Azure resource group lifecycle",
       "description": "Lists resource groups in a subscription, and creates or deletes one; the container every other Azure resource lives in.",
@@ -1390,6 +2201,59 @@
       "mutation": false,
       "verb": "select",
       "status": "stable",
+      "required_params": [
+        "subscription_id"
+      ]
+    },
+    {
+      "id": "azure/sql/servers-crypto-inventory",
+      "title": "Azure SQL server minimum TLS versions",
+      "description": "Inventories the Azure SQL logical servers in a subscription with each server's minimum TLS version setting, for a protocol floor review of database connections.",
+      "providers": [
+        "azure"
+      ],
+      "services": [
+        "sql"
+      ],
+      "tags": [
+        "azure",
+        "sql",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "minimum tls version",
+        "tls 1.2",
+        "tls 1.3",
+        "azure sql",
+        "database tls",
+        "sql server",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "which azure sql servers allow tls 1.0",
+        "crypto inventory of azure sql servers",
+        "what is the minimum tls version on my azure sql servers",
+        "list azure sql servers without a minimum tls version",
+        "which azure sql servers enforce tls 1.3"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
       "required_params": [
         "subscription_id"
       ]
@@ -1538,6 +2402,58 @@
       ]
     },
     {
+      "id": "cloudflare/dns/dnssec-crypto-inventory",
+      "title": "Cloudflare DNSSEC status and signing algorithm per zone",
+      "description": "Inventories the zones a token can read with DNSSEC status and, where signing is configured, the DNSSEC algorithm, key type, digest algorithm and key tag, classified against the CNSA tables.",
+      "providers": [
+        "cloudflare"
+      ],
+      "services": [
+        "dns",
+        "zones"
+      ],
+      "tags": [
+        "cloudflare",
+        "dns",
+        "zones",
+        "security",
+        "cspm",
+        "compliance",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "dnssec",
+        "dns signing",
+        "algorithm 13",
+        "ECDSAP256SHA256",
+        "ds record",
+        "key tag",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "which cloudflare zones have dnssec enabled",
+        "crypto inventory of cloudflare dnssec",
+        "what dnssec algorithm does cloudflare use for my zones",
+        "list dnssec status for all cloudflare zones",
+        "which cloudflare zones are not signed"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": []
+    },
+    {
       "id": "cloudflare/ips/edge-ip-ranges",
       "title": "Cloudflare edge IP ranges",
       "description": "Returns Cloudflare's published IPv4 and IPv6 edge ranges as one CIDR per row; the source list for origin firewall allowlists.",
@@ -1645,6 +2561,60 @@
       ]
     },
     {
+      "id": "cloudflare/ssl/certificate-packs-crypto-inventory",
+      "title": "Cloudflare edge certificates with signature algorithm and expiry",
+      "description": "Inventories the edge certificates in every certificate pack of the zones a token can read, with hosts, issuer, signature algorithm, expiry and status, classified as classical public-key.",
+      "providers": [
+        "cloudflare"
+      ],
+      "services": [
+        "ssl",
+        "zones"
+      ],
+      "tags": [
+        "cloudflare",
+        "ssl",
+        "zones",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "inventory",
+        "crypto-inventory",
+        "crypto-certificates"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "edge certificate",
+        "universal ssl",
+        "advanced certificate",
+        "certificate pack",
+        "signature algorithm",
+        "ECDSA",
+        "RSA",
+        "certificate expiry",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of cloudflare edge certificates",
+        "which cloudflare certificates use rsa",
+        "list cloudflare certificate packs and their signature algorithms",
+        "when do my cloudflare edge certificates expire",
+        "which cloudflare zones serve ecdsa certificates"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": []
+    },
+    {
       "id": "cloudflare/zones/http-analytics",
       "title": "Cloudflare HTTP request analytics by country and status",
       "description": "Returns HTTP request volume for a zone grouped by minute, country, method and response status; the GraphQL analytics replacement for the sunset dashboard endpoint.",
@@ -1681,6 +2651,58 @@
         "since",
         "until"
       ]
+    },
+    {
+      "id": "cloudflare/zones/tls-settings-crypto-inventory",
+      "title": "Cloudflare zone TLS floor and TLS 1.3 setting per zone",
+      "description": "Inventories the zones a token can read with each zone's minimum TLS version and TLS 1.3 setting for visitor connections, and whether hybrid post-quantum key agreement is on offer.",
+      "providers": [
+        "cloudflare"
+      ],
+      "services": [
+        "zones"
+      ],
+      "tags": [
+        "cloudflare",
+        "zones",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ML-KEM",
+        "hybrid key agreement",
+        "X25519MLKEM768",
+        "tls 1.3",
+        "minimum tls version",
+        "edge",
+        "zone settings",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "which cloudflare zones still allow tls 1.0",
+        "crypto inventory of cloudflare zone tls settings",
+        "is tls 1.3 enabled on my cloudflare zones",
+        "do my cloudflare zones offer post-quantum key agreement",
+        "what is the minimum tls version on each cloudflare zone"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": []
     },
     {
       "id": "cloudflare/zones/zones-list",
@@ -2138,6 +3160,57 @@
       ]
     },
     {
+      "id": "github/repos/deploy-keys-crypto-inventory",
+      "title": "Repository deploy key algorithms across an organization",
+      "description": "Inventories the deploy keys on every repository of an organization with key type, RSA size derived from the public key, write access, creator and last use, classified as classical public-key with a CNSA suite listing.",
+      "providers": [
+        "github"
+      ],
+      "services": [
+        "repos"
+      ],
+      "tags": [
+        "github",
+        "repos",
+        "security",
+        "identity",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ssh keys",
+        "deploy key",
+        "RSA",
+        "ed25519",
+        "ecdsa",
+        "repository access",
+        "read-only key",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of github deploy keys",
+        "which deploy keys in my org are rsa",
+        "list deploy keys across all repositories",
+        "which repositories have deploy keys with write access",
+        "which github deploy keys are not post-quantum"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "org"
+      ]
+    },
+    {
       "id": "github/repos/multi-repo-contributors",
       "title": "GitHub contributors across multiple repositories",
       "description": "Combines contributor commit counts from three repositories under one owner into a single ranked leaderboard with each contributor's share and the number of repositories they contribute to.",
@@ -2300,6 +3373,59 @@
       ]
     },
     {
+      "id": "github/users/org-member-ssh-signing-keys-crypto-inventory",
+      "title": "SSH signing key algorithms for organization members",
+      "description": "Inventories the public SSH signing keys of every visible member of an organization with key type, RSA size derived from the public key and creation time, classified as classical public-key with a CNSA suite listing.",
+      "providers": [
+        "github"
+      ],
+      "services": [
+        "users",
+        "orgs"
+      ],
+      "tags": [
+        "github",
+        "users",
+        "orgs",
+        "security",
+        "identity",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ssh signing key",
+        "commit signing",
+        "signed commits",
+        "RSA",
+        "ed25519",
+        "ecdsa",
+        "organization members",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of github commit signing keys",
+        "which members sign commits with rsa keys",
+        "list ssh signing keys for my github org",
+        "what key types do my org members use to sign commits",
+        "which github signing keys are not post-quantum"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "org"
+      ]
+    },
+    {
       "id": "google/cloudbilling/services-by-name",
       "title": "Cloud Billing catalogue service id lookup",
       "description": "Finds the Cloud Billing catalogue service id for a Google Cloud service by display name; the servicesId every public SKU pricing query is keyed on.",
@@ -2455,6 +3581,65 @@
       "verb": "select",
       "status": "stable",
       "required_params": []
+    },
+    {
+      "id": "google/cloudkms/crypto-keys-crypto-inventory",
+      "title": "Cloud KMS key algorithms for cryptographic inventory",
+      "description": "Inventories every Cloud KMS key in a project across all locations and key rings with its algorithm, purpose and protection level, classified as post-quantum, hybrid, classical public-key or symmetric with a CNSA suite listing.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "cloudkms"
+      ],
+      "tags": [
+        "google",
+        "cloudkms",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ML-KEM",
+        "ML-DSA",
+        "SLH-DSA",
+        "X-Wing",
+        "cloud kms",
+        "key algorithm",
+        "asymmetric keys",
+        "RSA",
+        "elliptic curve",
+        "protection level",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of google cloud kms keys",
+        "which cloud kms keys are not post-quantum",
+        "where are we using rsa in google cloud kms",
+        "list cloud kms key algorithms",
+        "cnsa 2.0 check for google kms keys",
+        "build a cbom of google cloud kms keys",
+        "which google kms keys are asymmetric",
+        "post-quantum readiness inventory for google cloud"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "project"
+      ]
     },
     {
       "id": "google/cloudresourcemanager/folder-tree",
@@ -2653,6 +3838,60 @@
       ]
     },
     {
+      "id": "google/compute/https-proxies-crypto-inventory",
+      "title": "Load balancer HTTPS proxies with SSL policy and key exchange",
+      "description": "Inventories target HTTPS proxies in a project across all regions with each proxy's SSL policy, certificates and QUIC setting, and the TLS floor and hybrid key exchange default that apply when no SSL policy is attached.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "compute"
+      ],
+      "tags": [
+        "google",
+        "compute",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ML-KEM",
+        "hybrid key exchange",
+        "X25519MLKEM768",
+        "tls 1.3",
+        "ssl policy",
+        "application load balancer",
+        "target https proxy",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of google cloud load balancers",
+        "which google load balancers have no ssl policy",
+        "which https proxies use post-quantum key exchange",
+        "list target https proxies and their ssl policies",
+        "which google load balancers still allow tls 1.0"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "project"
+      ]
+    },
+    {
       "id": "google/compute/instances-by-zone",
       "title": "GCE instances in a project",
       "description": "Lists Compute Engine instances across every zone in a project in one call, with status, machine type and placement.",
@@ -2722,6 +3961,169 @@
       "mutation": false,
       "verb": "select",
       "status": "stable",
+      "required_params": [
+        "project"
+      ]
+    },
+    {
+      "id": "google/compute/ssl-policy-crypto-inventory",
+      "title": "Global SSL policy TLS floor and post-quantum key exchange",
+      "description": "Returns one global Compute Engine SSL policy by name with its profile, minimum TLS version, enabled features and post-quantum key exchange setting, classified as hybrid or classical public-key.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "compute"
+      ],
+      "tags": [
+        "google",
+        "compute",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ML-KEM",
+        "hybrid key exchange",
+        "X25519MLKEM768",
+        "tls 1.3",
+        "ssl policy",
+        "minimum tls version",
+        "load balancer",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "what does my google ssl policy allow",
+        "does my google ssl policy enable post-quantum key exchange",
+        "what is the minimum tls version of a google ssl policy",
+        "crypto inventory of a google cloud ssl policy",
+        "is post-quantum key exchange deferred on my ssl policy"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "project",
+        "ssl_policy"
+      ]
+    },
+    {
+      "id": "google/compute/vpn-tunnels-crypto-inventory",
+      "title": "Cloud VPN tunnels with IKE version and Diffie-Hellman groups",
+      "description": "Inventories Cloud VPN tunnels in a project across all regions with IKE version, status, gateways and any configured cipher suite, including the phase 1 Diffie-Hellman and phase 2 PFS groups.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "compute"
+      ],
+      "tags": [
+        "google",
+        "compute",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-protocols"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ipsec",
+        "ike",
+        "ikev2",
+        "diffie-hellman",
+        "dh group",
+        "pfs",
+        "cloud vpn",
+        "vpn tunnel",
+        "key exchange",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of google cloud vpn tunnels",
+        "which diffie-hellman groups do my google vpn tunnels use",
+        "list cloud vpn tunnels and their ike version",
+        "which google vpn tunnels still use ikev1",
+        "what key exchange do my cloud vpn tunnels use"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "project"
+      ]
+    },
+    {
+      "id": "google/dns/managed-zones-dnssec-crypto-inventory",
+      "title": "Cloud DNS zones with DNSSEC state and signing key specs",
+      "description": "Inventories Cloud DNS managed zones in a project with DNSSEC state, the configured key signing and zone signing key algorithms and lengths, and the denial-of-existence mode.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "dns"
+      ],
+      "tags": [
+        "google",
+        "dns",
+        "security",
+        "cspm",
+        "compliance",
+        "network",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "dnssec",
+        "dns signing",
+        "key signing key",
+        "zone signing key",
+        "rsasha256",
+        "ecdsap256sha256",
+        "cloud dns",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of google cloud dns dnssec",
+        "which cloud dns zones have dnssec enabled",
+        "what dnssec algorithm do my google dns zones use",
+        "list cloud dns zones and their dnssec key specs",
+        "which dns zones sign with rsa"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
       "required_params": [
         "project"
       ]
@@ -2799,6 +4201,65 @@
       "mutation": false,
       "verb": "select",
       "status": "stable",
+      "required_params": [
+        "project"
+      ]
+    },
+    {
+      "id": "google/kmsinventory/crypto-keys-crypto-inventory",
+      "title": "Cloud KMS keys by project through the KMS Inventory API",
+      "description": "Inventories every Cloud KMS key in a project with one KMS Inventory API call, returning algorithm, purpose and protection level, classified as post-quantum, hybrid, classical public-key or symmetric with a CNSA suite listing.",
+      "providers": [
+        "google"
+      ],
+      "services": [
+        "kmsinventory"
+      ],
+      "tags": [
+        "google",
+        "kmsinventory",
+        "security",
+        "cspm",
+        "compliance",
+        "encryption",
+        "inventory",
+        "crypto-inventory",
+        "crypto-keys"
+      ],
+      "keywords": [
+        "post-quantum",
+        "pqc",
+        "quantum-safe",
+        "quantum-resistant",
+        "harvest now decrypt later",
+        "crypto agility",
+        "ML-KEM",
+        "ML-DSA",
+        "SLH-DSA",
+        "X-Wing",
+        "cloud kms",
+        "key algorithm",
+        "asymmetric keys",
+        "RSA",
+        "elliptic curve",
+        "protection level",
+        "kms inventory api",
+        "CNSA 2.0",
+        "CBOM",
+        "cryptographic bill of materials"
+      ],
+      "intent_keywords": [
+        "crypto inventory of google cloud kms keys",
+        "which cloud kms keys are not post-quantum",
+        "where are we using rsa in google cloud kms",
+        "list cloud kms key algorithms",
+        "cnsa 2.0 check for google kms keys",
+        "build a cbom of google cloud kms keys",
+        "list all kms keys in a google project in one call"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
       "required_params": [
         "project"
       ]
