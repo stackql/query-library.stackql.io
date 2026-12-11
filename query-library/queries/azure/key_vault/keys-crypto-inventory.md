@@ -140,10 +140,12 @@ AND l.vault_name = '{{vault_name}}';
 ## Notes
 
 Keys are listed per vault, so this is a query for one vault; list the vaults
-of a subscription first (azure.key_vault.vaults) and run it for each. The keys
-list call returns only each key's attributes and URI, so the query joins the
-key list to itself: the l side is the list call and the d side issues one get
-per key, which is where the key type, size, curve and permitted operations
+of each resource group first (azure.key_vault.vaults with a subscription id
+and a resource group name) and run it for each. With a subscription id alone
+that resource returns every resource in the subscription, not only vaults. The
+keys list call returns only each key's attributes and URI, so the query joins
+the key list to itself: the l side is the list call and the d side issues one
+get per key, which is where the key type, size, curve and permitted operations
 come from. The two verdict columns answer different questions and should not
 be merged. crypto_class is classical-public-key for the four key types the
 provider schema names for vault keys (RSA, RSA-HSM, EC and EC-HSM), so every
