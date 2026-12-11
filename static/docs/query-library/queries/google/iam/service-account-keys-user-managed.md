@@ -60,6 +60,7 @@ cost:
 related:
   - google/iam/service-accounts-by-project
   - google/cloudresourcemanager/projects-by-parent
+  - google/cloudkms/crypto-keys-crypto-inventory
 last_verified: "2026-11-30"
 ---
 

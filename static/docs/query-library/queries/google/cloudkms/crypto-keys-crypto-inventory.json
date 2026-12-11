@@ -1,0 +1,122 @@
+{
+  "id": "google/cloudkms/crypto-keys-crypto-inventory",
+  "title": "Cloud KMS key algorithms for cryptographic inventory",
+  "description": "Inventories every Cloud KMS key in a project across all locations and key rings with its algorithm, purpose and protection level, classified as post-quantum, hybrid, classical public-key or symmetric with a CNSA suite listing.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "google"
+  ],
+  "services": [
+    "cloudkms"
+  ],
+  "auth": [
+    "GOOGLE_CREDENTIALS"
+  ],
+  "permissions": [
+    "cloudkms.locations.list",
+    "cloudkms.keyRings.list",
+    "cloudkms.cryptoKeys.list"
+  ],
+  "params": [
+    {
+      "name": "project",
+      "type": "identifier",
+      "required": true,
+      "description": "Project whose Cloud KMS keys are inventoried",
+      "example": "stackql-demo"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "provider",
+      "type": "string",
+      "description": "Always google; lets results stack with other families"
+    },
+    {
+      "name": "asset_type",
+      "type": "string",
+      "description": "Always related-crypto-material, the CycloneDX CBOM asset type for keys"
+    },
+    {
+      "name": "asset_id",
+      "type": "string",
+      "description": "Full resource name of the key (projects/.../locations/.../keyRings/.../cryptoKeys/...)"
+    },
+    {
+      "name": "location",
+      "type": "string",
+      "description": "Cloud KMS location of the key, for example global or us-east1"
+    },
+    {
+      "name": "algorithm_raw",
+      "type": "string",
+      "description": "Algorithm of the key's version template exactly as reported, for example GOOGLE_SYMMETRIC_ENCRYPTION or RSA_SIGN_PSS_3072_SHA256"
+    },
+    {
+      "name": "algorithm",
+      "type": "string",
+      "description": "Normalised algorithm - AES, HMAC, RSA, EC, EdDSA, ML-KEM, ML-DSA, SLH-DSA or X-Wing; null when the reported algorithm is not recognised"
+    },
+    {
+      "name": "parameter_set_identifier",
+      "type": "string",
+      "description": "Key size in bits or the post-quantum parameter set; null for elliptic curve and X-Wing keys"
+    },
+    {
+      "name": "elliptic_curve",
+      "type": "string",
+      "description": "Curve for elliptic curve and Edwards keys (P-256, P-384, secp256k1, Ed25519); null otherwise"
+    },
+    {
+      "name": "key_usage",
+      "type": "string",
+      "description": "Key purpose as reported, for example ENCRYPT_DECRYPT, ASYMMETRIC_SIGN, ASYMMETRIC_DECRYPT, MAC or KEY_ENCAPSULATION"
+    },
+    {
+      "name": "protection_level",
+      "type": "string",
+      "description": "Where key operations run - SOFTWARE, HSM, HSM_SINGLE_TENANT, EXTERNAL or EXTERNAL_VPC"
+    },
+    {
+      "name": "creation_date",
+      "type": "string",
+      "description": "Key creation time in UTC"
+    },
+    {
+      "name": "rotation_period",
+      "type": "string",
+      "description": "Automatic rotation period in seconds; null when rotation is not scheduled"
+    },
+    {
+      "name": "next_rotation_time",
+      "type": "string",
+      "description": "Next scheduled rotation; null when rotation is not scheduled"
+    },
+    {
+      "name": "crypto_class",
+      "type": "string",
+      "description": "pqc, hybrid, classical-public-key or symmetric; review when the algorithm is null, unspecified or not recognised"
+    },
+    {
+      "name": "cnsa_suite",
+      "type": "string",
+      "description": "cnsa-2.0, cnsa-1.0 or not-listed against the NSA advisory appendix tables; review when the algorithm is null, unspecified or not recognised"
+    }
+  ],
+  "cost": {
+    "fan_out": "project",
+    "expensive": false,
+    "notes": "One locations call, one key ring list call per location and one key list call per key ring"
+  },
+  "related": [
+    "google/kmsinventory/crypto-keys-crypto-inventory",
+    "google/iam/service-account-keys-user-managed",
+    "aws/kms/keys-crypto-inventory"
+  ],
+  "template": "WITH rings AS (\nSELECT\nr.projectsId as project_id,\nr.locationsId as location_id,\nsubstr(r.name, instr(r.name, '/keyRings/') + 10) as key_ring_id\nFROM google.cloudkms.locations l\nINNER JOIN google.cloudkms.key_rings r ON r.locationsId = l.locationId AND r.projectsId = l.projectsId\nWHERE l.projectsId = '{{project}}'\n), ks AS (\nSELECT\nk.name as asset_id,\nrings.location_id as location,\njson_extract(k.versionTemplate, '$.algorithm') as algorithm_raw,\nk.purpose as key_usage,\njson_extract(k.versionTemplate, '$.protectionLevel') as protection_level,\nk.createTime as creation_date,\nk.rotationPeriod as rotation_period,\nk.nextRotationTime as next_rotation_time\nFROM rings\nINNER JOIN google.cloudkms.crypto_keys k ON k.keyRingsId = rings.key_ring_id AND k.locationsId = rings.location_id AND k.projectsId = rings.project_id\n)\nSELECT\n'google' as provider,\n'related-crypto-material' as asset_type,\nasset_id,\nlocation,\nalgorithm_raw,\nCASE\nWHEN algorithm_raw = 'GOOGLE_SYMMETRIC_ENCRYPTION' OR algorithm_raw = 'EXTERNAL_SYMMETRIC_ENCRYPTION' OR algorithm_raw = 'AES_128_GCM' OR algorithm_raw = 'AES_128_CBC' OR algorithm_raw = 'AES_128_CTR' OR algorithm_raw = 'AES_256_GCM' OR algorithm_raw = 'AES_256_CBC' OR algorithm_raw = 'AES_256_CTR' OR algorithm_raw = 'AES_256_KWP' THEN 'AES'\nWHEN algorithm_raw = 'HMAC_SHA1' OR algorithm_raw = 'HMAC_SHA224' OR algorithm_raw = 'HMAC_SHA256' OR algorithm_raw = 'HMAC_SHA384' OR algorithm_raw = 'HMAC_SHA512' THEN 'HMAC'\nWHEN algorithm_raw = 'EC_SIGN_P256_SHA256' OR algorithm_raw = 'EC_SIGN_P384_SHA384' OR algorithm_raw = 'EC_SIGN_SECP256K1_SHA256' OR algorithm_raw = 'KEM_ECDH_P256' OR algorithm_raw = 'KEM_ECDH_P384' THEN 'EC'\nWHEN algorithm_raw = 'EC_SIGN_ED25519' THEN 'EdDSA'\nWHEN algorithm_raw = 'ML_KEM_768' OR algorithm_raw = 'ML_KEM_1024' THEN 'ML-KEM'\nWHEN algorithm_raw = 'KEM_XWING' THEN 'X-Wing'\nWHEN algorithm_raw = 'PQ_SIGN_ML_DSA_44' OR algorithm_raw = 'PQ_SIGN_ML_DSA_65' OR algorithm_raw = 'PQ_SIGN_ML_DSA_87' OR algorithm_raw = 'PQ_SIGN_ML_DSA_44_EXTERNAL_MU' OR algorithm_raw = 'PQ_SIGN_ML_DSA_65_EXTERNAL_MU' OR algorithm_raw = 'PQ_SIGN_ML_DSA_87_EXTERNAL_MU' THEN 'ML-DSA'\nWHEN algorithm_raw = 'PQ_SIGN_SLH_DSA_SHA2_128S' OR algorithm_raw = 'PQ_SIGN_HASH_SLH_DSA_SHA2_128S_SHA256' THEN 'SLH-DSA'\nWHEN algorithm_raw = 'RSA_SIGN_PSS_2048_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_2048_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_2048' OR algorithm_raw = 'RSA_DECRYPT_OAEP_2048_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_2048_SHA1' OR algorithm_raw = 'RSA_SIGN_PSS_3072_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_3072_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_3072' OR algorithm_raw = 'RSA_DECRYPT_OAEP_3072_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_3072_SHA1' OR algorithm_raw = 'RSA_SIGN_PSS_4096_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_4096_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_4096' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA1' OR algorithm_raw = 'RSA_SIGN_PSS_4096_SHA512' OR algorithm_raw = 'RSA_SIGN_PKCS1_4096_SHA512' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA512' THEN 'RSA'\nELSE NULL END as algorithm,\nCASE\nWHEN algorithm_raw = 'GOOGLE_SYMMETRIC_ENCRYPTION' OR algorithm_raw = 'EXTERNAL_SYMMETRIC_ENCRYPTION' OR algorithm_raw = 'AES_256_GCM' OR algorithm_raw = 'AES_256_CBC' OR algorithm_raw = 'AES_256_CTR' OR algorithm_raw = 'AES_256_KWP' OR algorithm_raw = 'HMAC_SHA256' THEN '256'\nWHEN algorithm_raw = 'AES_128_GCM' OR algorithm_raw = 'AES_128_CBC' OR algorithm_raw = 'AES_128_CTR' THEN '128'\nWHEN algorithm_raw = 'HMAC_SHA1' THEN '160'\nWHEN algorithm_raw = 'HMAC_SHA224' THEN '224'\nWHEN algorithm_raw = 'HMAC_SHA384' THEN '384'\nWHEN algorithm_raw = 'HMAC_SHA512' THEN '512'\nWHEN algorithm_raw = 'ML_KEM_768' THEN '768'\nWHEN algorithm_raw = 'ML_KEM_1024' THEN '1024'\nWHEN algorithm_raw = 'PQ_SIGN_ML_DSA_44' OR algorithm_raw = 'PQ_SIGN_ML_DSA_44_EXTERNAL_MU' THEN '44'\nWHEN algorithm_raw = 'PQ_SIGN_ML_DSA_65' OR algorithm_raw = 'PQ_SIGN_ML_DSA_65_EXTERNAL_MU' THEN '65'\nWHEN algorithm_raw = 'PQ_SIGN_ML_DSA_87' OR algorithm_raw = 'PQ_SIGN_ML_DSA_87_EXTERNAL_MU' THEN '87'\nWHEN algorithm_raw = 'PQ_SIGN_SLH_DSA_SHA2_128S' OR algorithm_raw = 'PQ_SIGN_HASH_SLH_DSA_SHA2_128S_SHA256' THEN 'SHA2-128s'\nWHEN algorithm_raw = 'RSA_SIGN_PSS_2048_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_2048_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_2048' OR algorithm_raw = 'RSA_DECRYPT_OAEP_2048_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_2048_SHA1' THEN '2048'\nWHEN algorithm_raw = 'RSA_SIGN_PSS_3072_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_3072_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_3072' OR algorithm_raw = 'RSA_DECRYPT_OAEP_3072_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_3072_SHA1' THEN '3072'\nWHEN algorithm_raw = 'RSA_SIGN_PSS_4096_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_4096_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_4096' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA1' OR algorithm_raw = 'RSA_SIGN_PSS_4096_SHA512' OR algorithm_raw = 'RSA_SIGN_PKCS1_4096_SHA512' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA512' THEN '4096'\nELSE NULL END as parameter_set_identifier,\nCASE\nWHEN algorithm_raw = 'EC_SIGN_P256_SHA256' OR algorithm_raw = 'KEM_ECDH_P256' THEN 'P-256'\nWHEN algorithm_raw = 'EC_SIGN_P384_SHA384' OR algorithm_raw = 'KEM_ECDH_P384' THEN 'P-384'\nWHEN algorithm_raw = 'EC_SIGN_SECP256K1_SHA256' THEN 'secp256k1'\nWHEN algorithm_raw = 'EC_SIGN_ED25519' THEN 'Ed25519'\nELSE NULL END as elliptic_curve,\nkey_usage,\nprotection_level,\ncreation_date,\nrotation_period,\nnext_rotation_time,\nCASE\nWHEN algorithm_raw = 'GOOGLE_SYMMETRIC_ENCRYPTION' OR algorithm_raw = 'EXTERNAL_SYMMETRIC_ENCRYPTION' OR algorithm_raw = 'AES_128_GCM' OR algorithm_raw = 'AES_128_CBC' OR algorithm_raw = 'AES_128_CTR' OR algorithm_raw = 'AES_256_GCM' OR algorithm_raw = 'AES_256_CBC' OR algorithm_raw = 'AES_256_CTR' OR algorithm_raw = 'AES_256_KWP' OR algorithm_raw = 'HMAC_SHA1' OR algorithm_raw = 'HMAC_SHA224' OR algorithm_raw = 'HMAC_SHA256' OR algorithm_raw = 'HMAC_SHA384' OR algorithm_raw = 'HMAC_SHA512' THEN 'symmetric'\nWHEN algorithm_raw = 'EC_SIGN_P256_SHA256' OR algorithm_raw = 'EC_SIGN_P384_SHA384' OR algorithm_raw = 'EC_SIGN_SECP256K1_SHA256' OR algorithm_raw = 'EC_SIGN_ED25519' OR algorithm_raw = 'KEM_ECDH_P256' OR algorithm_raw = 'KEM_ECDH_P384' OR algorithm_raw = 'RSA_SIGN_PSS_2048_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_2048_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_2048' OR algorithm_raw = 'RSA_DECRYPT_OAEP_2048_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_2048_SHA1' OR algorithm_raw = 'RSA_SIGN_PSS_3072_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_3072_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_3072' OR algorithm_raw = 'RSA_DECRYPT_OAEP_3072_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_3072_SHA1' OR algorithm_raw = 'RSA_SIGN_PSS_4096_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_4096_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_4096' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA1' OR algorithm_raw = 'RSA_SIGN_PSS_4096_SHA512' OR algorithm_raw = 'RSA_SIGN_PKCS1_4096_SHA512' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA512' THEN 'classical-public-key'\nWHEN algorithm_raw = 'ML_KEM_768' OR algorithm_raw = 'ML_KEM_1024' OR algorithm_raw = 'PQ_SIGN_ML_DSA_44' OR algorithm_raw = 'PQ_SIGN_ML_DSA_65' OR algorithm_raw = 'PQ_SIGN_ML_DSA_87' OR algorithm_raw = 'PQ_SIGN_ML_DSA_44_EXTERNAL_MU' OR algorithm_raw = 'PQ_SIGN_ML_DSA_65_EXTERNAL_MU' OR algorithm_raw = 'PQ_SIGN_ML_DSA_87_EXTERNAL_MU' OR algorithm_raw = 'PQ_SIGN_SLH_DSA_SHA2_128S' OR algorithm_raw = 'PQ_SIGN_HASH_SLH_DSA_SHA2_128S_SHA256' THEN 'pqc'\nWHEN algorithm_raw = 'KEM_XWING' THEN 'hybrid'\nELSE 'review' END as crypto_class,\nCASE\nWHEN algorithm_raw = 'GOOGLE_SYMMETRIC_ENCRYPTION' OR algorithm_raw = 'EXTERNAL_SYMMETRIC_ENCRYPTION' OR algorithm_raw = 'AES_256_GCM' OR algorithm_raw = 'AES_256_CBC' OR algorithm_raw = 'AES_256_CTR' OR algorithm_raw = 'AES_256_KWP' OR algorithm_raw = 'ML_KEM_1024' OR algorithm_raw = 'PQ_SIGN_ML_DSA_87' OR algorithm_raw = 'PQ_SIGN_ML_DSA_87_EXTERNAL_MU' THEN 'cnsa-2.0'\nWHEN algorithm_raw = 'AES_128_GCM' OR algorithm_raw = 'AES_128_CBC' OR algorithm_raw = 'AES_128_CTR' OR algorithm_raw = 'HMAC_SHA1' OR algorithm_raw = 'HMAC_SHA224' OR algorithm_raw = 'HMAC_SHA256' OR algorithm_raw = 'HMAC_SHA384' OR algorithm_raw = 'HMAC_SHA512' OR algorithm_raw = 'EC_SIGN_P256_SHA256' OR algorithm_raw = 'EC_SIGN_SECP256K1_SHA256' OR algorithm_raw = 'EC_SIGN_ED25519' OR algorithm_raw = 'KEM_ECDH_P256' OR algorithm_raw = 'ML_KEM_768' OR algorithm_raw = 'KEM_XWING' OR algorithm_raw = 'PQ_SIGN_ML_DSA_44' OR algorithm_raw = 'PQ_SIGN_ML_DSA_65' OR algorithm_raw = 'PQ_SIGN_ML_DSA_44_EXTERNAL_MU' OR algorithm_raw = 'PQ_SIGN_ML_DSA_65_EXTERNAL_MU' OR algorithm_raw = 'PQ_SIGN_SLH_DSA_SHA2_128S' OR algorithm_raw = 'PQ_SIGN_HASH_SLH_DSA_SHA2_128S_SHA256' OR algorithm_raw = 'RSA_SIGN_PSS_2048_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_2048_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_2048' OR algorithm_raw = 'RSA_DECRYPT_OAEP_2048_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_2048_SHA1' THEN 'not-listed'\nWHEN algorithm_raw = 'EC_SIGN_P384_SHA384' OR algorithm_raw = 'KEM_ECDH_P384' OR algorithm_raw = 'RSA_SIGN_PSS_3072_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_3072_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_3072' OR algorithm_raw = 'RSA_DECRYPT_OAEP_3072_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_3072_SHA1' OR algorithm_raw = 'RSA_SIGN_PSS_4096_SHA256' OR algorithm_raw = 'RSA_SIGN_PKCS1_4096_SHA256' OR algorithm_raw = 'RSA_SIGN_RAW_PKCS1_4096' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA256' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA1' OR algorithm_raw = 'RSA_SIGN_PSS_4096_SHA512' OR algorithm_raw = 'RSA_SIGN_PKCS1_4096_SHA512' OR algorithm_raw = 'RSA_DECRYPT_OAEP_4096_SHA512' THEN 'cnsa-1.0'\nELSE 'review' END as cnsa_suite\nFROM ks;",
+  "notes": "Cloud KMS lists keys per key ring and key rings per location, so the query walks the hierarchy in two steps: the rings step joins the location list to the key ring list and derives each short key ring id from its resource name, and the ks step joins that to the key list. The short id has to be a plain column of the first step because a computed join key is not pushed down as a request parameter. Locations with no key rings log \"error processing response: unknown key keyRings\" to stderr once each; those lines are benign and the result is complete. The two classification columns answer different questions and should not be merged. crypto_class says what kind of cryptography the key is: pqc for the ML-KEM, ML-DSA and SLH-DSA algorithms, hybrid for KEM_XWING (which the Cloud KMS documentation describes as a hybrid of ML-KEM-768 and X25519), classical-public-key for RSA, elliptic curve and Edwards curve algorithms including the KEM_ECDH key agreement algorithms (in scope for post-quantum migration whatever their size), and symmetric for AES and HMAC. cnsa_suite says only whether the algorithm and parameter are listed in the appendix of the NSA Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026): Table I, CNSA 2.0, lists ML-KEM-1024, ML-DSA-87 and AES-256; Table II, CNSA 1.0, lists ECDH and ECDSA on P-384 and RSA with a 3072-bit minimum modulus; anything else is not-listed. So the AES-256 algorithms, ML_KEM_1024 and the ML_DSA_87 algorithms are cnsa-2.0; RSA of 3072 or 4096 bits and the P-384 algorithms are cnsa-1.0; RSA 2048, P-256, secp256k1, Ed25519, AES-128, HMAC, ML_KEM_768, KEM_XWING, ML_DSA_44, ML_DSA_65 and SLH-DSA are not-listed. The classification covers the key algorithm and its size or curve only: the digest that is part of many Google algorithm names (SHA256, SHA512, SHA1) is not judged, although the same tables list SHA-384 and SHA-512 as hashes. GOOGLE_SYMMETRIC_ENCRYPTION and EXTERNAL_SYMMETRIC_ENCRYPTION are mapped to AES-256 per the Cloud KMS algorithms reference; for the external one the key material is held in an external key manager and Google reports only the algorithm. Both classifications fail closed: a null algorithm, CRYPTO_KEY_VERSION_ALGORITHM_UNSPECIFIED or a value this entry does not list returns review and a null algorithm, never a passing value. The CASE branches cover the 49 algorithm values in the provider schema other than the unspecified one. algorithm_raw is the key's version template, which is what new versions are created with; an existing version made before a template change can differ and is listed per key by google.cloudkms.crypto_key_versions. Not visible here: individual key versions and their states, key material imported into Cloud KMS and how it was generated, keys held in an external key manager, Google-managed encryption keys that protect data by default, service account keys and other credentials (see google/iam/service-account-keys-user-managed), and any key on a host or inside an application. The walk costs one request per location (several dozen) plus one per key ring; where the KMS Inventory API is enabled, google/kmsinventory/crypto-keys-crypto-inventory returns the same columns in one call. Live verification covered GOOGLE_SYMMETRIC_ENCRYPTION keys only; the other branches rest on the provider schema and the Cloud KMS algorithms reference. Verified with stackql v1.2.1028 and google provider v26.08.00446. An empty result means the project has no Cloud KMS keys.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/google/cloudkms/crypto-keys-crypto-inventory",
+  "last_verified": "2026-12-11"
+}

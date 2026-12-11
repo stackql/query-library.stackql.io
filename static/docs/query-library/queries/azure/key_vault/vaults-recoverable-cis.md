@@ -58,6 +58,7 @@ cost:
 related:
   - azure/resource/resource-groups-lifecycle
   - azure/storage/storage-accounts-cis
+  - azure/key_vault/keys-crypto-inventory
 ---
 
 Scores the key vaults in a resource group against the CIS Microsoft Azure
