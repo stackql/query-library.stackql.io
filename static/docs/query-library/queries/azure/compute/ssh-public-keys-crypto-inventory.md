@@ -138,11 +138,11 @@ stored key, not proof of use: it does not show which virtual machines were
 created with it. Not visible here: keys supplied inline when a virtual machine
 was created (they sit in each machine's OS profile), keys added to
 authorized_keys files afterwards, Microsoft Entra ID login to virtual
-machines, and where the private key is held. Status is draft: there are no
-Azure credentials in the verification environment, so the query was planned by
-stackql, which resolved every selected column against the provider schema, but
-stopped at authentication and has never been executed; the values the CASE
-branches on come from the provider schema. The key parsing is the same
-expression the EC2 key pair and GitHub entries use, which was verified live
-against RSA 2048 and Ed25519 keys. Written against stackql v1.2.1028 and azure
-provider v26.07.00420.
+machines, and where the private key is held. Status is draft: the query
+executed cleanly against a live subscription, but the call returned an empty
+list because the subscription holds no resource of this kind, so the call path
+is verified and no value was observed; the values the CASE branches on come
+from the provider schema. The key parsing is the same expression the EC2 key
+pair and GitHub entries use, which was verified live against RSA 2048 and
+Ed25519 keys. Written against stackql v1.2.1028 and azure provider
+v26.07.00420.

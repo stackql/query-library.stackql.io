@@ -128,10 +128,10 @@ group. Not visible here: per-listener SSL profiles that override the gateway
 policy (the ssl_profiles column of the same resource), the listener
 certificates and their keys, the connection from the gateway to its backends,
 Azure Front Door and API Management (different resources), and what a client
-actually negotiated. Status is draft: there are no Azure credentials in the
-verification environment, so the query was planned by stackql, which resolved
-every selected column against the provider schema, but stopped at
-authentication and has never been executed; the values the CASE branches on
-come from the provider schema. The JSON paths into ssl_policy use the property
-names of the Azure REST API and have not been observed through the provider.
-Written against stackql v1.2.1028 and azure provider v26.07.00420.
+actually negotiated. Status is draft: the query executed cleanly against a
+live subscription, but the call returned an empty list because the
+subscription holds no resource of this kind, so the call path is verified and
+no value was observed; the values the CASE branches on come from the provider
+schema. The JSON paths into ssl_policy use the property names of the Azure
+REST API and have not been observed through the provider. Written against
+stackql v1.2.1028 and azure provider v26.07.00420.

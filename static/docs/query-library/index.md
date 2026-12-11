@@ -6,7 +6,7 @@
 > (`<id>.json`) consumed by the stackql MCP server's `query_library_search`
 > and `query_library_get` tools.
 
-Build `ql-635b27e20249ba6c` | 104 entries | machine catalogue:
+Build `ql-82b20489a0d1a84f` | 104 entries | machine catalogue:
 [index.json](https://stackql.io/docs/query-library/index.json) |
 [manifest.json](https://stackql.io/docs/query-library/manifest.json)
 
@@ -127,7 +127,7 @@ Build `ql-635b27e20249ba6c` | 104 entries | machine catalogue:
 - [Cloud DNS zones with DNSSEC state and signing key specs](https://stackql.io/docs/query-library/queries/google/dns/managed-zones-dnssec-crypto-inventory) (select; draft; params: project): Inventories Cloud DNS managed zones in a project with DNSSEC state, the configured key signing and zone signing key algorithms and lengths, and the denial-of-existence mode.
 - [User-managed service account keys and key age](https://stackql.io/docs/query-library/queries/google/iam/service-account-keys-user-managed) (select; params: project, service_account): Lists the keys of one service account with type, origin and age in days, with PASS/FAIL verdicts for CIS GCP Foundations controls 1.4 (no user-managed keys) and 1.7 (keys rotated within 90 days).
 - [GCP service accounts in a project](https://stackql.io/docs/query-library/queries/google/iam/service-accounts-by-project) (select; params: project): Lists IAM service accounts in one project with email, display name and unique id; the workload principal inventory for a privilege audit.
-- [Cloud KMS keys by project through the KMS Inventory API](https://stackql.io/docs/query-library/queries/google/kmsinventory/crypto-keys-crypto-inventory) (select; draft; params: project): Inventories every Cloud KMS key in a project with one KMS Inventory API call, returning algorithm, purpose and protection level, classified as post-quantum, hybrid, classical public-key or symmetric with a CNSA suite listing.
+- [Cloud KMS keys by project through the KMS Inventory API](https://stackql.io/docs/query-library/queries/google/kmsinventory/crypto-keys-crypto-inventory) (select; params: project): Inventories every Cloud KMS key in a project with one KMS Inventory API call, returning algorithm, purpose and protection level, classified as post-quantum, hybrid, classical public-key or symmetric with a CNSA suite listing.
 - [GCS buckets in a project](https://stackql.io/docs/query-library/queries/google/storage/buckets-by-project) (select; params: project): Lists Cloud Storage buckets in one project with location, storage class and creation time; the per-project storage inventory.
 - [GCS buckets across every project under an org or folder](https://stackql.io/docs/query-library/queries/google/storage/buckets-org-wide) (select; params: parent): Lists the Cloud Storage buckets in every project under an organization or folder at any folder depth, walking the folder tree with a recursive CTE.
 - [Storage buckets without uniform bucket-level access (CIS 5.2)](https://stackql.io/docs/query-library/queries/google/storage/buckets-uniform-access-cis) (select; params: project): Checks every Cloud Storage bucket in a project for uniform bucket-level access per CIS GCP Foundation Benchmark 5.2, with the public access prevention mode as context.

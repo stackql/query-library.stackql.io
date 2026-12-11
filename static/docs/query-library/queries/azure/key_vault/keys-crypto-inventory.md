@@ -157,9 +157,8 @@ keys in a Managed HSM, including symmetric oct keys (a different resource,
 azure.key_vault.managed_hsm_keys); older versions of each key; secrets and
 certificates held in the vault, whose key material this call does not
 describe; how imported key material was generated; and any key on a host or
-inside an application. Status is draft: there are no Azure credentials in the
-verification environment, so the query was planned by stackql, which resolved
-every selected column against the provider schema, but stopped at
-authentication and has never been executed; the values the CASE branches on
-come from the provider schema. Written against stackql v1.2.1028 and azure
-provider v26.07.00420.
+inside an application. Status is draft: the query executed cleanly against a
+live subscription, but the call returned an empty list because the
+subscription holds no resource of this kind, so the call path is verified and
+no value was observed; the values the CASE branches on come from the provider
+schema. Written against stackql v1.2.1028 and azure provider v26.07.00420.

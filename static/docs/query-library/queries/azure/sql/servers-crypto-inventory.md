@@ -110,9 +110,9 @@ visible here: Azure SQL Managed Instance and the other Azure database services
 (different resources, each with its own TLS setting), the server certificate
 and its key, the transparent data encryption protector key (see
 azure/key_vault/keys-crypto-inventory when it is customer managed), and what
-TLS version clients actually connect with. Status is draft: there are no Azure
-credentials in the verification environment, so the query was planned by
-stackql, which resolved every selected column against the provider schema, but
-stopped at authentication and has never been executed; the values the CASE
-branches on come from the provider schema. Written against stackql v1.2.1028
-and azure provider v26.07.00420.
+TLS version clients actually connect with. Status is draft: the query executed
+cleanly against a live subscription, but the call returned an empty list
+because the subscription holds no resource of this kind, so the call path is
+verified and no value was observed; the values the CASE branches on come from
+the provider schema. Written against stackql v1.2.1028 and azure provider
+v26.07.00420.

@@ -124,10 +124,10 @@ authorization key columns of the resource are deliberately not selected. Not
 visible here: the configuration of the on-premises device, which proposal a
 tunnel negotiated, point-to-site VPN configuration on the gateway itself,
 Virtual WAN VPN sites (different resources), and ExpressRoute encryption.
-Status is draft: there are no Azure credentials in the verification
-environment, so the query was planned by stackql, which resolved every
-selected column against the provider schema, but stopped at authentication and
-has never been executed; the values the CASE branches on come from the
-provider schema. The JSON paths into ipsec_policies use the property names of
-the Azure REST API and have not been observed through the provider. Written
-against stackql v1.2.1028 and azure provider v26.07.00420.
+Status is draft: the query executed cleanly against a live subscription, but
+the call returned an empty list because the subscription holds no resource of
+this kind, so the call path is verified and no value was observed; the values
+the CASE branches on come from the provider schema. The JSON paths into
+ipsec_policies use the property names of the Azure REST API and have not been
+observed through the provider. Written against stackql v1.2.1028 and azure
+provider v26.07.00420.

@@ -2,7 +2,8 @@
 title: Cloud KMS keys by project through the KMS Inventory API
 description: Inventories every Cloud KMS key in a project with one KMS Inventory API call, returning algorithm, purpose and protection level, classified as post-quantum, hybrid, classical public-key or symmetric with a CNSA suite listing.
 verb: select
-status: draft
+status: stable
+last_verified: "2026-12-11"
 providers: [google]
 services: [kmsinventory]
 tags: [google, kmsinventory, security, cspm, compliance, encryption, inventory, crypto-inventory, crypto-keys]
@@ -198,7 +199,7 @@ and their states, key material imported into Cloud KMS and how it was
 generated, keys held in an external key manager, Google-managed encryption
 keys that protect data by default, service account keys and other credentials
 (see google/iam/service-account-keys-user-managed), and any key on a host or
-inside an application. Status is draft: the API is disabled on the
-verification project, so the call returned 403 and no row was observed; the
-columns are the same key shape the key ring walk returned live. Run with
+inside an application. Live verification covered two symmetric keys in two
+locations, the same keys and values the key ring walk returns; the asymmetric
+and post-quantum branches rest on the provider schema enum. Verified with
 stackql v1.2.1028 and google provider v26.08.00446.

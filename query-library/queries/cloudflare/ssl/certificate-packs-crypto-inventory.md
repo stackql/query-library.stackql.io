@@ -133,6 +133,6 @@ the result as complete. Not visible here: custom certificates uploaded to the
 zone (a different resource), client certificates and mutual TLS, origin CA
 certificates and whatever certificate the origin itself presents, keyless SSL
 keys, and certificates for hostnames served through Cloudflare for SaaS. Live
-verification covered one zone with three certificates (ECDSAWithSHA256,
+verification covered 21 certificates across seven zones (ECDSAWithSHA256,
 ECDSAWithSHA384 and SHA256WithRSA). Verified with stackql v1.2.1028 and
 cloudflare provider v26.07.00424.

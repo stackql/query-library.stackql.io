@@ -100,6 +100,6 @@ before treating the result as complete. Not visible here: per-hostname TLS
 settings that override the zone, the cipher suite list, the connection from
 Cloudflare to the origin (automatic key exchange and its compliance
 requirements are not exposed by the provider), Cloudflare Tunnel, and which
-key agreement a connection negotiated. Live verification covered one zone with
-a floor of 1.0 and TLS 1.3 on. Verified with stackql v1.2.1028 and cloudflare
-provider v26.07.00424.
+key agreement a connection negotiated. Live verification covered seven zones,
+all with a floor of 1.0 and TLS 1.3 on. Verified with stackql v1.2.1028 and
+cloudflare provider v26.07.00424.
