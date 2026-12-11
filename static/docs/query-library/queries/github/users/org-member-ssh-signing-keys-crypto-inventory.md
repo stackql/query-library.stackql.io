@@ -2,7 +2,8 @@
 title: SSH signing key algorithms for organization members
 description: Inventories the public SSH signing keys of every visible member of an organization with key type, RSA size derived from the public key and creation time, classified as classical public-key with a CNSA suite listing.
 verb: select
-status: draft
+status: stable
+last_verified: "2026-12-11"
 providers: [github]
 services: [users, orgs]
 tags: [github, users, orgs, security, identity, inventory, crypto-inventory, crypto-keys]
@@ -144,9 +145,8 @@ among its examples to check for, and P-521 is not-listed because neither table
 names it. Not visible here: GPG signing keys, for which the provider returns
 no algorithm field; S/MIME signing certificates; SSH authentication keys (see
 github/users/org-member-ssh-keys-crypto-inventory); whether a repository
-requires signed commits; and where the private key is held. Status is draft:
-the query executed cleanly with zero rows because no member of the
-verification organization has an SSH signing key, so the key parsing was
-checked offline against sample keys and against the member SSH keys entry,
-which uses the same key format. Run with stackql v1.2.1028 and github provider
+requires signed commits; and where the private key is held. Live verification
+covered one ed25519 signing key; the RSA and ECDSA branches were checked
+offline against generated keys and against the member SSH keys entry, which
+uses the same key format. Verified with stackql v1.2.1028 and github provider
 v26.08.00448.

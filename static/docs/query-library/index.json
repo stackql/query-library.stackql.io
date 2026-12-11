@@ -1,5 +1,5 @@
 {
-  "build_id": "ql-6e245c1bd2602b8b",
+  "build_id": "ql-635b27e20249ba6c",
   "entries": [
     {
       "id": "aws/acm/certificates-crypto-inventory",
@@ -50,7 +50,7 @@
       ],
       "mutation": false,
       "verb": "select",
-      "status": "draft",
+      "status": "stable",
       "required_params": [
         "region"
       ]
@@ -113,9 +113,9 @@
       ]
     },
     {
-      "id": "aws/apigateway/domain-names-crypto-inventory",
-      "title": "API Gateway custom domain TLS policies and key exchange",
-      "description": "Inventories API Gateway REST API custom domain names in a region with each domain's TLS security policy, minimum TLS version, certificate and whether the policy offers hybrid post-quantum key exchange.",
+      "id": "aws/apigateway/domain-name-crypto-inventory",
+      "title": "API Gateway custom domain TLS policy and key exchange",
+      "description": "Returns the TLS configuration of one API Gateway REST API custom domain name - security policy, minimum TLS version, certificate and whether the policy offers hybrid post-quantum key exchange.",
       "providers": [
         "aws"
       ],
@@ -130,7 +130,6 @@
         "compliance",
         "encryption",
         "network",
-        "inventory",
         "crypto-inventory",
         "crypto-protocols"
       ],
@@ -153,17 +152,18 @@
         "cryptographic bill of materials"
       ],
       "intent_keywords": [
-        "which api gateway domains use a post-quantum tls policy",
+        "what tls policy is on my api gateway custom domain",
+        "does my api gateway custom domain use a post-quantum tls policy",
         "crypto inventory of api gateway custom domains",
-        "which api gateway custom domains still allow tls 1.0",
-        "list api gateway domain name security policies",
-        "what tls policy is on my api gateway custom domain"
+        "does my api gateway custom domain still allow tls 1.0",
+        "which security policy does my api gateway domain name use"
       ],
       "mutation": false,
       "verb": "select",
-      "status": "draft",
+      "status": "stable",
       "required_params": [
-        "region"
+        "region",
+        "domain_name"
       ]
     },
     {
@@ -2450,7 +2450,7 @@
       ],
       "mutation": false,
       "verb": "select",
-      "status": "draft",
+      "status": "stable",
       "required_params": []
     },
     {
@@ -3420,7 +3420,7 @@
       ],
       "mutation": false,
       "verb": "select",
-      "status": "draft",
+      "status": "stable",
       "required_params": [
         "org"
       ]
@@ -3886,7 +3886,7 @@
       ],
       "mutation": false,
       "verb": "select",
-      "status": "draft",
+      "status": "stable",
       "required_params": [
         "project"
       ]

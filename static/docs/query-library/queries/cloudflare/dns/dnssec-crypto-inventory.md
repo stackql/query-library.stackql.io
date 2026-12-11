@@ -2,7 +2,8 @@
 title: Cloudflare DNSSEC status and signing algorithm per zone
 description: Inventories the zones a token can read with DNSSEC status and, where signing is configured, the DNSSEC algorithm, key type, digest algorithm and key tag, classified against the CNSA tables.
 verb: select
-status: draft
+status: stable
+last_verified: "2026-12-11"
 providers: [cloudflare]
 services: [dns, zones]
 tags: [cloudflare, dns, zones, security, cspm, compliance, network, inventory, crypto-inventory, crypto-keys]
@@ -124,9 +125,11 @@ with review so an unsigned zone is never read as a pass, and an algorithm
 number this entry does not recognise is review too. The digest algorithm is
 reported and not judged. Not visible here: the DS record actually published at
 the registrar, multi-signer and presigned setups in which another provider
-holds keys, zones hosted elsewhere, and resolver-side validation. Status is
-draft: the query returned a row for each of the seven zones in the
-verification account, all with DNSSEC disabled, so the call and columns are
-verified but no algorithm value was observed and the algorithm 13 branch rests
-on the provider schema example and the documentation. Run with stackql
-v1.2.1028 and cloudflare provider v26.07.00424.
+holds keys, zones hosted elsewhere, and resolver-side validation. The
+Cloudflare API documentation describes the status as based on the desired
+state and the presence of the necessary records, so a pending zone is not an
+active one; read the state column before treating a zone as signed and
+validating. Live verification covered seven zones: six with DNSSEC disabled,
+which return review, and one enabled and pending, which returned algorithm 13
+with key type ECDSAP256SHA256. Verified with stackql v1.2.1028 and cloudflare
+provider v26.07.00424.

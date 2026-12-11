@@ -2,7 +2,8 @@
 title: Load balancer HTTPS proxies with SSL policy and key exchange
 description: Inventories target HTTPS proxies in a project across all regions with each proxy's SSL policy, certificates and QUIC setting, and the TLS floor and hybrid key exchange default that apply when no SSL policy is attached.
 verb: select
-status: draft
+status: stable
+last_verified: "2026-12-11"
 providers: [google]
 services: [compute]
 tags: [google, compute, security, cspm, compliance, encryption, network, inventory, crypto-inventory, crypto-protocols]
@@ -128,7 +129,7 @@ proxies and their policies (a different resource), the key algorithm of the
 attached certificates, the connection from the load balancer to its backends
 (the documentation states post-quantum key exchange applies to the client side
 only), passthrough load balancers where TLS ends on the backend, and which
-group a connection negotiated. Status is draft: the query executed cleanly
-with zero rows because the verification project has no HTTPS proxies, so the
-columns were checked against the provider schema only. Run with stackql
+group a connection negotiated. Live verification covered one global proxy with
+an SSL policy attached, which returned review as described; the branch for a
+proxy with no policy rests on the documentation. Verified with stackql
 v1.2.1028 and google provider v26.08.00446.
