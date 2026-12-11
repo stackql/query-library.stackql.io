@@ -12,6 +12,7 @@
     "iam"
   ],
   "auth": [
+    "DATABRICKS_ACCOUNT_ID",
     "DATABRICKS_CLIENT_ID",
     "DATABRICKS_CLIENT_SECRET"
   ],
@@ -71,10 +72,13 @@
   },
   "related": [
     "databricks/provisioning/workspaces-list",
-    "databricks/provisioning/account-infrastructure"
+    "databricks/provisioning/account-infrastructure",
+    "databricks/iam/account-groups",
+    "databricks/iam/account-roles",
+    "databricks/iamv2/workspace-access-details"
   ],
   "template": "SELECT\nprincipal_id,\ndisplay_name,\nuser_name,\ngroup_name,\nservice_principal_name,\npermission\nFROM databricks_account.iam.vw_workspace_assignments\nWHERE account_id = '{{account_id}}'\nAND workspace_id = '{{workspace_id}}';",
-  "notes": "workspace_id is required: without it the call fails with HTTP 404 and RESOURCE_DOES_NOT_EXIST 'Workspace not found' rather than listing every workspace, so enumerate workspaces first with databricks/provisioning/workspaces-list and iterate. Exactly one of user_name, group_name and service_principal_name is populated per row and the other two are null, which is how the principal type is determined - a row carrying service_principal_name is an application identity rather than a human, and those are the ones worth checking for ADMIN. permission is ADMIN or USER at the workspace level; finer-grained object permissions live in the databricks_workspace provider and need workspace-scoped credentials. Prefer these vw_ views to the raw resources: they are embedded in the provider with per-dialect implementations, so they behave identically on the SQLite and PostgreSQL backends.",
+  "notes": "workspace_id is required: without it the call fails with HTTP 404 and RESOURCE_DOES_NOT_EXIST 'Workspace not found' rather than listing every workspace, so enumerate workspaces first with databricks/provisioning/workspaces-list and iterate. Exactly one of user_name, group_name and service_principal_name is populated per row and the other two are null, which is how the principal type is determined - a row carrying service_principal_name is an application identity rather than a human, and those are the ones worth checking for ADMIN. permission is ADMIN or USER at the workspace level; finer-grained object permissions live in the databricks_workspace provider (databricks/iam/object-permissions), which takes the same credentials and calls the workspace host. Prefer these vw_ views to the raw resources: they are embedded in the provider with per-dialect implementations, so they behave identically on the SQLite and PostgreSQL backends.",
   "doc_url": "https://stackql.io/docs/query-library/queries/databricks/iam/workspace-assignments",
-  "last_verified": "2026-07-31"
+  "last_verified": "2026-12-11"
 }

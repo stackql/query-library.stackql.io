@@ -1,0 +1,83 @@
+{
+  "id": "databricks/iamv2/workspace-access-details",
+  "title": "Databricks workspace access details for a principal",
+  "description": "Shows whether a user, group or service principal can reach a Databricks workspace, whether that access is direct or inherited through a group, and its status.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "databricks_workspace"
+  ],
+  "services": [
+    "iamv2"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "deployment_name",
+      "type": "string",
+      "required": true,
+      "description": "Workspace deployment name, the host prefix of the workspace URL; deployment_name in databricks/provisioning/workspaces-list",
+      "example": "dbc-1a2b3c4d-5e6f",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    {
+      "name": "principal_id",
+      "type": "string",
+      "required": true,
+      "description": "Numeric id of the user, group or service principal (the id column in the account or workspace identity queries)",
+      "example": "1234567890123456",
+      "pattern": "^[0-9]+$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "principal_id",
+      "type": "string",
+      "description": "Numeric principal id"
+    },
+    {
+      "name": "principal_type",
+      "type": "string",
+      "description": "USER, GROUP or SERVICE_PRINCIPAL"
+    },
+    {
+      "name": "access_type",
+      "type": "string",
+      "description": "DIRECT when assigned to the workspace, INDIRECT when access comes through a group"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "ACTIVE for users and service principals; null for groups"
+    },
+    {
+      "name": "workspace_id",
+      "type": "string",
+      "description": "Numeric workspace id"
+    },
+    {
+      "name": "account_id",
+      "type": "string",
+      "description": "Databricks account id"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false,
+    "notes": "One call per principal and workspace"
+  },
+  "related": [
+    "databricks/iam/workspace-assignments",
+    "databricks/iam/account-users",
+    "databricks/iam/account-service-principals"
+  ],
+  "template": "SELECT\nprincipal_id,\nprincipal_type,\naccess_type,\nstatus,\nworkspace_id,\naccount_id\nFROM databricks_workspace.iamv2.workspace_access_details\nWHERE deployment_name = '{{deployment_name}}'\nAND principal_id = '{{principal_id}}';",
+  "notes": "Verified for a user (INDIRECT, ACTIVE), a group (DIRECT, status null) and a service principal (DIRECT, ACTIVE). Use the base resource rather than the provider's databricks_workspace.iamv2.vw_workspace_access_details view for now: the view expands a permissions array, but the API's default BASIC view does not return permissions and the FULL view is rejected with HTTP 400 \"Full view is not yet supported for GetWorkspaceAccessDetailRequest\", so the view returns no rows for any principal. The permission level itself (ADMIN or USER) is on the workspace assignment; read it with databricks/iam/workspace-assignments. deployment_name is the workspace host prefix; set DATABRICKS_CLOUD to azure or gcp outside AWS.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/iamv2/workspace-access-details",
+  "last_verified": "2026-12-11"
+}

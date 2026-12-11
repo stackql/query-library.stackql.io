@@ -1,0 +1,66 @@
+{
+  "id": "databricks/billing/budget-policy-create",
+  "title": "Create a Databricks budget policy bound to a workspace",
+  "description": "Creates a Databricks budget policy bound to one workspace, with an idempotency request id; custom tags cannot be set by this insert with the current provider and are added afterwards.",
+  "mutation": true,
+  "verb": "mutation",
+  "status": "stable",
+  "providers": [
+    "databricks_account"
+  ],
+  "services": [
+    "billing"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "account_id",
+      "type": "string",
+      "required": true,
+      "description": "Databricks account id (GUID)",
+      "example": "00000000-0000-0000-0000-000000000000",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    {
+      "name": "policy_name",
+      "type": "string",
+      "required": true,
+      "description": "Policy name, unique among active policies; must not start with a reserved prefix such as databricks:default-policy",
+      "example": "analytics-team-policy",
+      "pattern": "^[A-Za-z0-9 _.-]+$"
+    },
+    {
+      "name": "workspace_id",
+      "type": "string",
+      "required": true,
+      "description": "Numeric id of the workspace the policy is bound to, from databricks/provisioning/workspaces-list",
+      "example": "1234567890123456",
+      "pattern": "^[0-9]+$"
+    },
+    {
+      "name": "request_id",
+      "type": "string",
+      "required": true,
+      "description": "A new random UUID per policy; resending the same id makes a retried request idempotent",
+      "example": "4f3b8d21-7c5e-4e9a-b2d6-1a8f0c9d6e43",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  ],
+  "cost": {
+    "fan_out": "none",
+    "expensive": false
+  },
+  "related": [
+    "databricks/billing/budget-policies",
+    "databricks/billing/budgets",
+    "databricks/provisioning/workspaces-list"
+  ],
+  "template": "INSERT INTO databricks_account.billing.budget_policy (\npolicy,\nrequest_id,\naccount_id\n)\nSELECT\n'{\"policy_name\": \"{{policy_name}}\", \"binding_workspace_ids\": [{{workspace_id}}]}' as policy,\n'{{request_id}}' as request_id,\n'{{account_id}}' as account_id;",
+  "notes": "The insert does not return the new policy id; read it back by name with databricks/billing/budget-policies, which also takes the id for the delete. To bind more workspaces list them comma separated inside binding_workspace_ids, and leave the key out for a policy that is open to every workspace. Custom tags cannot be set by this insert with provider v26.11.00490: the provider spec types policy.custom_tags as a string while the API takes an array of key and value objects, and stackql rejects the array before sending, with the message that policy.custom_tags cannot be coerced to schema type string. Add the tags in the account console or with the Databricks CLI or REST API until the provider schema is corrected. Verified by creating, reading back and deleting a policy against a live account.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/billing/budget-policy-create",
+  "last_verified": "2026-12-11"
+}

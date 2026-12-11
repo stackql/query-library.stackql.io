@@ -1,0 +1,80 @@
+{
+  "id": "databricks/catalog/effective-grants",
+  "title": "Databricks Unity Catalog effective privileges on a securable",
+  "description": "Lists every principal's effective Unity Catalog privileges on a catalog, schema, table or other securable, including privileges inherited from parent objects and where each was granted.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "databricks_workspace"
+  ],
+  "services": [
+    "catalog"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "deployment_name",
+      "type": "string",
+      "required": true,
+      "description": "Workspace deployment name, the host prefix of the workspace URL; deployment_name in databricks/provisioning/workspaces-list",
+      "example": "dbc-1a2b3c4d-5e6f",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    {
+      "name": "securable_type",
+      "type": "string",
+      "required": true,
+      "description": "Unity Catalog securable type such as catalog, schema, table, volume, function, external_location, storage_credential, connection or metastore",
+      "example": "table",
+      "pattern": "^[A-Za-z_]+$"
+    },
+    {
+      "name": "full_name",
+      "type": "string",
+      "required": true,
+      "description": "Full name of the securable - catalog, catalog.schema or catalog.schema.table; the metastore id for a metastore",
+      "example": "main.sales.orders"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "principal",
+      "type": "string",
+      "description": "User email, group name or service principal application id"
+    },
+    {
+      "name": "privilege",
+      "type": "string",
+      "description": "One privilege, for example SELECT, USE_SCHEMA or ALL_PRIVILEGES"
+    },
+    {
+      "name": "inherited_from_type",
+      "type": "string",
+      "description": "Type of the object the privilege was granted on (CATALOG, SCHEMA, METASTORE ...); null when granted on the securable itself"
+    },
+    {
+      "name": "inherited_from_name",
+      "type": "string",
+      "description": "Name of that object; null when granted on the securable itself"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false,
+    "notes": "One call per securable"
+  },
+  "related": [
+    "databricks/catalog/catalogs",
+    "databricks/catalog/account-storage-credentials",
+    "databricks/iam/workspace-groups"
+  ],
+  "template": "SELECT\nJSON_EXTRACT(pa.value, '$.principal') AS principal,\nJSON_EXTRACT(pv.value, '$.privilege') AS privilege,\nJSON_EXTRACT(pv.value, '$.inherited_from_type') AS inherited_from_type,\nJSON_EXTRACT(pv.value, '$.inherited_from_name') AS inherited_from_name\nFROM databricks_workspace.catalog.effective_grants g,\nJSON_EACH(g.privilege_assignments) pa,\nJSON_EACH(JSON_EXTRACT(pa.value, '$.privileges')) pv\nWHERE g.securable_type = '{{securable_type}}'\nAND g.full_name = '{{full_name}}'\nAND g.deployment_name = '{{deployment_name}}';",
+  "notes": "Verified with lowercase and uppercase securable_type (table and TABLE both work); inherited_from_type comes back uppercase, such as CATALOG. A table under a catalog that grants SELECT to a group returns that row with inherited_from_type CATALOG and the catalog's name, while a grant made on the table itself has both inherited_from columns null. The securable's owner holds every privilege without a grant and is not listed, so read the owner from databricks/catalog/catalogs or the table metadata. A securable with no grants returns an empty privilege_assignments and therefore no rows from the exploded query. principal is a name, not an id - a group name, a user email, or a service principal application id - so expand groups with databricks/iam/workspace-groups or databricks/iam/account-groups to reach individuals. The template uses SQLite JSON_EACH and JSON_EXTRACT on the embedded backend. deployment_name is the workspace host prefix; set DATABRICKS_CLOUD to azure or gcp outside AWS.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/catalog/effective-grants",
+  "last_verified": "2026-12-11"
+}

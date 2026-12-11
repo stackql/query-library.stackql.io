@@ -1,0 +1,77 @@
+{
+  "id": "databricks/settings/account-ip-access-lists",
+  "title": "Databricks account console IP access lists",
+  "description": "Lists the IP allow and block lists on the Databricks account console with one row per address or CIDR range; requires the Enterprise pricing tier.",
+  "mutation": false,
+  "verb": "select",
+  "status": "draft",
+  "providers": [
+    "databricks_account"
+  ],
+  "services": [
+    "settings"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "account_id",
+      "type": "string",
+      "required": true,
+      "description": "Databricks account id (GUID)",
+      "example": "00000000-0000-0000-0000-000000000000",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "list_id",
+      "type": "string",
+      "description": "IP access list id"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "List label"
+    },
+    {
+      "name": "list_type",
+      "type": "string",
+      "description": "ALLOW or BLOCK"
+    },
+    {
+      "name": "enabled",
+      "type": "string",
+      "description": "Whether the list is enforced"
+    },
+    {
+      "name": "ip_address",
+      "type": "string",
+      "description": "One IP address or CIDR range from the list"
+    },
+    {
+      "name": "updated_by",
+      "type": "string",
+      "description": "Last editor"
+    },
+    {
+      "name": "updated_at",
+      "type": "string",
+      "description": "Last update time"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false
+  },
+  "related": [
+    "databricks/settings/network-policies",
+    "databricks/settings/network-connectivity-configs"
+  ],
+  "template": "SELECT\nlist_id,\nlabel,\nlist_type,\nenabled,\nip_address,\nupdated_by,\nupdated_at\nFROM databricks_account.settings.vw_ip_access_list_addresses\nWHERE account_id = '{{account_id}}';",
+  "notes": "Draft: the verification account is on the Premium tier and the call returns HTTP 403 PERMISSION_DENIED with the message that the account does not have one of the required pricing tiers ENTERPRISE or DEDICATED, so no rows have been checked. Treat that 403 as a plan limitation, not a credential problem. The view joins each list to its ip_addresses array, so a list with no addresses does not appear. A disabled list is stored but not enforced, so filter on enabled when answering which addresses can actually reach the console, and remember that an address in a BLOCK list is excluded even when an ALLOW list includes it.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/settings/account-ip-access-lists"
+}

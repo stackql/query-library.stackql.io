@@ -12,6 +12,7 @@
     "provisioning"
   ],
   "auth": [
+    "DATABRICKS_ACCOUNT_ID",
     "DATABRICKS_CLIENT_ID",
     "DATABRICKS_CLIENT_SECRET"
   ],
@@ -53,10 +54,13 @@
   },
   "related": [
     "databricks/provisioning/workspaces-list",
-    "databricks/iam/workspace-assignments"
+    "databricks/iam/workspace-assignments",
+    "databricks/provisioning/encryption-keys",
+    "databricks/billing/log-delivery",
+    "databricks/catalog/account-storage-credentials"
   ],
   "template": "SELECT\ncredentials_id,\ncredentials_name,\naws_role_arn,\ncreation_time\nFROM databricks_account.provisioning.vw_credentials\nWHERE account_id = '{{account_id}}';",
-  "notes": "Use the provider's vw_ views rather than the underlying resources: they ship inside the provider with separate SQLite and PostgreSQL implementations, so the same statement runs unchanged on either backend, where hand-rolled JSON extraction would be dialect-specific. Each aws_role_arn here is a standing trust relationship - a role in the cloud account that Databricks can assume - so this list is the one to review when auditing what Databricks can reach; cross-reference it with the role's trust policy on the cloud side. Credentials and storage configurations are account-scoped and reusable across workspaces, which is why deleting one that a workspace still references fails. creation_time is epoch milliseconds, not a timestamp string. Sibling views in the same service cover networks, VPC endpoints, encryption keys and the network error and warning detail attached to a failed network configuration. Some of those are gated by pricing tier rather than permissions: vw_vpc_endpoints returns HTTP 403 PERMISSION_DENIED with the message that the account does not have one of the required pricing tier(s) ENTERPRISE, so on a PREMIUM account treat that as a plan limitation rather than a credential problem. vw_networks returning empty simply means no customer-managed VPC is registered, which is the norm for Databricks-managed networking.",
+  "notes": "Use the provider's vw_ views rather than the underlying resources: they ship inside the provider with separate SQLite and PostgreSQL implementations, so the same statement runs unchanged on either backend, where hand-rolled JSON extraction would be dialect-specific. Each aws_role_arn here is a standing trust relationship - a role in the cloud account that Databricks can assume - so this list is the one to review when auditing what Databricks can reach; cross-reference it with the role's trust policy on the cloud side. Credentials and storage configurations are account-scoped and reusable across workspaces, which is why deleting one that a workspace still references fails. creation_time is epoch milliseconds, not a timestamp string. Customer-managed keys have their own entry, databricks/provisioning/encryption-keys, and Unity Catalog storage credentials are in databricks/catalog/account-storage-credentials. Some provisioning views are gated by pricing tier rather than permissions: vw_vpc_endpoints and vw_encryption_keys return HTTP 403 PERMISSION_DENIED with the message that the account does not have one of the required pricing tier(s) ENTERPRISE, so on a PREMIUM account treat that as a plan limitation rather than a credential problem. vw_networks returning empty simply means no customer-managed VPC is registered, which is the norm for Databricks-managed networking, and the error and warning views are empty for the same reason.",
   "doc_url": "https://stackql.io/docs/query-library/queries/databricks/provisioning/account-infrastructure",
-  "last_verified": "2026-07-31"
+  "last_verified": "2026-12-11"
 }

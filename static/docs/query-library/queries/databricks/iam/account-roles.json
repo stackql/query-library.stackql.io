@@ -1,0 +1,71 @@
+{
+  "id": "databricks/iam/account-roles",
+  "title": "Databricks account role holders across users, groups and service principals",
+  "description": "Lists every account-level role held by a user, group or service principal in a Databricks account in one result; the starting point for an account admin review.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "databricks_account"
+  ],
+  "services": [
+    "iam"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "account_id",
+      "type": "string",
+      "required": true,
+      "description": "Databricks account id (GUID)",
+      "example": "00000000-0000-0000-0000-000000000000",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "principal_type",
+      "type": "string",
+      "description": "user, group or service_principal"
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "Numeric account-level id of the principal"
+    },
+    {
+      "name": "principal_name",
+      "type": "string",
+      "description": "User name (email) for users, display name for groups, application id for service principals"
+    },
+    {
+      "name": "display_name",
+      "type": "string",
+      "description": "Human-readable principal name"
+    },
+    {
+      "name": "role",
+      "type": "string",
+      "description": "Account role, for example account_admin"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false,
+    "notes": "Three list calls, one per principal type"
+  },
+  "related": [
+    "databricks/iam/account-users",
+    "databricks/iam/account-groups",
+    "databricks/iam/account-service-principals",
+    "databricks/iam/rule-set-grants"
+  ],
+  "template": "SELECT 'user' as principal_type, id, userName as principal_name, displayName as display_name, role\nFROM databricks_account.iam.vw_account_user_roles\nWHERE account_id = '{{account_id}}'\nUNION ALL\nSELECT 'group' as principal_type, id, displayName as principal_name, displayName as display_name, role\nFROM databricks_account.iam.vw_account_group_roles\nWHERE account_id = '{{account_id}}'\nUNION ALL\nSELECT 'service_principal' as principal_type, id, applicationId as principal_name, displayName as display_name, role\nFROM databricks_account.iam.vw_account_service_principal_roles\nWHERE account_id = '{{account_id}}';",
+  "notes": "A principal with no account role does not appear, because the views join each principal to its roles array; a principal with several roles appears once per role. A role held by a group is listed against the group and not expanded to its members, so resolve group members with databricks/iam/account-groups to get the full set of people holding it. Prefer the role views over testing the raw roles array: an expression such as JSON_EXTRACT(roles, '$[0].value') only inspects the first role and misses an admin whose account_admin entry is not first. These are the SCIM roles on the identity itself. The billing admin and marketplace admin roles, and the manager and user roles on individual service principals, are grant rules in rule sets instead and are read with databricks/iam/rule-set-grants. The views ship inside the provider with separate SQLite and PostgreSQL implementations, so the statement runs unchanged on either backend.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/iam/account-roles",
+  "last_verified": "2026-12-11"
+}

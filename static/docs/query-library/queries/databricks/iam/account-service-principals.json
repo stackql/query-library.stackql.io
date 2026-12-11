@@ -1,0 +1,69 @@
+{
+  "id": "databricks/iam/account-service-principals",
+  "title": "Databricks account service principals",
+  "description": "Lists the service principals in a Databricks account with application id and active state, plus the account roles each one holds.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "databricks_account"
+  ],
+  "services": [
+    "iam"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "account_id",
+      "type": "string",
+      "required": true,
+      "description": "Databricks account id (GUID)",
+      "example": "00000000-0000-0000-0000-000000000000",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "id",
+      "type": "string",
+      "description": "Numeric account-level id, used by workspace assignments and access details"
+    },
+    {
+      "name": "displayName",
+      "type": "string",
+      "description": "Service principal name"
+    },
+    {
+      "name": "applicationId",
+      "type": "string",
+      "description": "Application id (GUID), the OAuth client id the principal authenticates with"
+    },
+    {
+      "name": "active",
+      "type": "string",
+      "description": "true when the principal can authenticate"
+    },
+    {
+      "name": "externalId",
+      "type": "string",
+      "description": "Identity provider id when provisioned through SCIM, otherwise null"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false
+  },
+  "related": [
+    "databricks/iam/account-roles",
+    "databricks/iam/rule-set-grants",
+    "databricks/iam/workspace-service-principals"
+  ],
+  "template": "SELECT\nid,\ndisplayName,\napplicationId,\nactive,\nexternalId\nFROM databricks_account.iam.account_service_principals\nWHERE account_id = '{{account_id}}';",
+  "notes": "The principal carries two ids: id is the numeric account id that workspace assignments and workspace access details refer to, and applicationId is the GUID used as the OAuth client id (the value of DATABRICKS_CLIENT_ID when the principal runs stackql). The role view has one row per role and omits principals with no account role, so use the base query for the full inventory. Who may use or manage a given service principal is not on the principal itself: it is a grant rule in the principal's rule set, read with databricks/iam/rule-set-grants.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/iam/account-service-principals",
+  "last_verified": "2026-12-11"
+}

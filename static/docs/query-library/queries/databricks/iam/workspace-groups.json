@@ -1,0 +1,71 @@
+{
+  "id": "databricks/iam/workspace-groups",
+  "title": "Databricks workspace groups with members and entitlements",
+  "description": "Lists the members of every group visible in a Databricks workspace, plus sibling queries for the entitlements and instance profile roles each group grants.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "databricks_workspace"
+  ],
+  "services": [
+    "iam"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "deployment_name",
+      "type": "string",
+      "required": true,
+      "description": "Workspace deployment name, the host prefix of the workspace URL; deployment_name in databricks/provisioning/workspaces-list",
+      "example": "dbc-1a2b3c4d-5e6f",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "id",
+      "type": "string",
+      "description": "Numeric group id"
+    },
+    {
+      "name": "displayName",
+      "type": "string",
+      "description": "Group name"
+    },
+    {
+      "name": "member_id",
+      "type": "string",
+      "description": "Numeric id of the member"
+    },
+    {
+      "name": "member_display",
+      "type": "string",
+      "description": "Member display name"
+    },
+    {
+      "name": "member_ref",
+      "type": "string",
+      "description": "Users/<id>, ServicePrincipals/<id> or Groups/<id>; the prefix gives the member type"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false,
+    "notes": "One call per workspace; sweep an account by repeating per deployment_name"
+  },
+  "related": [
+    "databricks/iam/workspace-users",
+    "databricks/iam/workspace-service-principals",
+    "databricks/iam/account-groups",
+    "databricks/iam/object-permissions"
+  ],
+  "template": "SELECT\nid,\ndisplayName,\nmember_id,\nmember_display,\nmember_ref\nFROM databricks_workspace.iam.vw_group_members\nWHERE deployment_name = '{{deployment_name}}';",
+  "notes": "The member view has a member_type column, but the API does not return a member type and it was null on every row when verified; read the type from the member_ref prefix instead - Users/, ServicePrincipals/, or Groups/ for a nested group, whose own members are listed under that group. When verified the admins group held two nested groups, so its direct member list understated who the admins are; the admins query above reads each user's own group list, where membership through a nested group appears with group_type indirect. Empty groups are absent from the member view. Entitlements such as workspace-access, databricks-sql-access and workspace-consume granted to a group apply to every member, which is how most users get into a workspace. Groups shown here include account groups assigned to the workspace as well as workspace-local groups. The roles view lists AWS instance profile ARNs and returned no rows on the verified workspaces. deployment_name is the workspace host prefix; set DATABRICKS_CLOUD to azure or gcp outside AWS.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/iam/workspace-groups",
+  "last_verified": "2026-12-11"
+}
