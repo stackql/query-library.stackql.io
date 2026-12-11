@@ -2,7 +2,8 @@
 title: Repository deploy key algorithms across an organization
 description: Inventories the deploy keys on every repository of an organization with key type, RSA size derived from the public key, write access, creator and last use, classified as classical public-key with a CNSA suite listing.
 verb: select
-status: draft
+status: stable
+last_verified: "2026-12-11"
 providers: [github]
 services: [repos]
 tags: [github, repos, security, identity, inventory, crypto-inventory, crypto-keys]
@@ -160,8 +161,7 @@ curves other than P-384 or P-521 among its examples to check for, and P-521 is
 not-listed because neither table names it. Not visible here: the SSH and
 signing keys of members (see the related entries), GitHub App and OAuth
 credentials, personal access tokens, Actions secrets, and where the private
-half of a deploy key is stored. Status is draft: the query executed cleanly
-with zero rows because no repository in the verification organization has a
-deploy key, so the key parsing was checked offline against sample keys and
-against the member SSH keys entry, which uses the same key format. Run with
-stackql v1.2.1028 and github provider v26.08.00448.
+half of a deploy key is stored. Live verification covered one read-only
+ed25519 deploy key; the RSA and ECDSA branches were checked offline against
+generated keys and against the member SSH keys entry, which uses the same key
+format. Verified with stackql v1.2.1028 and github provider v26.08.00448.

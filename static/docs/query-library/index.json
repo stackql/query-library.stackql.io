@@ -1,5 +1,5 @@
 {
-  "build_id": "ql-9c6552c3002bd024",
+  "build_id": "ql-6e245c1bd2602b8b",
   "entries": [
     {
       "id": "aws/acm/certificates-crypto-inventory",
@@ -1646,7 +1646,7 @@
       ],
       "mutation": false,
       "verb": "select",
-      "status": "draft",
+      "status": "stable",
       "required_params": [
         "region"
       ]
@@ -3205,7 +3205,7 @@
       ],
       "mutation": false,
       "verb": "select",
-      "status": "draft",
+      "status": "stable",
       "required_params": [
         "org"
       ]
@@ -4013,7 +4013,7 @@
       ],
       "mutation": false,
       "verb": "select",
-      "status": "draft",
+      "status": "stable",
       "required_params": [
         "project",
         "ssl_policy"

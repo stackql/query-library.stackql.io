@@ -2,7 +2,8 @@
 title: Global SSL policy TLS floor and post-quantum key exchange
 description: Returns one global Compute Engine SSL policy by name with its profile, minimum TLS version, enabled features and post-quantum key exchange setting, classified as hybrid or classical public-key.
 verb: select
-status: draft
+status: stable
+last_verified: "2026-12-11"
 providers: [google]
 services: [compute]
 tags: [google, compute, security, cspm, compliance, encryption, network, crypto-inventory, crypto-protocols]
@@ -122,19 +123,19 @@ Google Cloud SSL policies documentation: ENABLED and DEFAULT mean the load
 balancer uses X25519MLKEM768, a hybrid of classical and post-quantum
 algorithms, with clients that advertise support for it, and DEFERRED disallows
 it until October 2027. A null or unrecognised setting is review, never a
-passing value; if the API omits the field on a policy that was never changed,
-that policy shows review even though the documented default is enabled. hybrid
-means the group is offered on TLS 1.3, not that a given connection negotiates
-it; a policy with a floor below 1.3 also accepts connections that use a
-classical group. No CNSA verdict is given: the NSA Cybersecurity Advisory
-Immediate Actions to Push Toward Post-Quantum (PP-26-4956, version 1.0,
-December 2026) names TLS 1.3 as the target, with TLS 1.2 under CNSA 1.0 where
-1.3 is not possible, and points to RFC 10024 for hybrid key exchange without
-naming a group. Not visible here: regional SSL policies
-(google.compute.region_ssl_policies), which proxies use the policy, the
-certificates on those proxies, and the connection from the load balancer to
-its backends. Status is draft: the verification project has no SSL policies,
-so the call path was confirmed with a 404 for a name that does not exist and
-no setting value was observed; the CASE branches rest on the provider schema
-enums and the documentation. Run with stackql v1.2.1028 and google provider
-v26.08.00446.
+passing value. The API omits the field on a policy created without it, so such
+a policy shows review even though the documented default is enabled; read
+key_exchange_raw before acting on that row. hybrid means the group is offered
+on TLS 1.3, not that a given connection negotiates it; a policy with a floor
+below 1.3 also accepts connections that use a classical group. No CNSA verdict
+is given: the NSA Cybersecurity Advisory Immediate Actions to Push Toward
+Post-Quantum (PP-26-4956, version 1.0, December 2026) names TLS 1.3 as the
+target, with TLS 1.2 under CNSA 1.0 where 1.3 is not possible, and points to
+RFC 10024 for hybrid key exchange without naming a group. Not visible here:
+regional SSL policies (the provider has no get by name for them), which
+proxies use the policy, the certificates on those proxies, and the connection
+from the load balancer to its backends. Live verification covered two policies
+on the MODERN profile with a TLS 1.2 floor: one created without the setting,
+which returned no value, and one set to DEFERRED. The ENABLED and DEFAULT
+branches rest on the provider schema enum and the documentation. Verified with
+stackql v1.2.1028 and google provider v26.08.00446.

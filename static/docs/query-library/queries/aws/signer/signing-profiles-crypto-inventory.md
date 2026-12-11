@@ -2,7 +2,8 @@
 title: AWS Signer signing profiles with platform signature algorithms
 description: Inventories AWS Signer signing profiles in a region with each profile's platform, status, signing material and the platform's default and allowed signature and hash algorithms.
 verb: select
-status: draft
+status: stable
+last_verified: "2026-12-11"
 providers: [aws]
 services: [signer]
 tags: [aws, signer, security, compliance, inventory, crypto-inventory, crypto-keys]
@@ -130,8 +131,7 @@ Not visible here: per-profile algorithm overrides (GetSigningProfile per
 profile), the key behind the signing certificate (see
 aws/acm/certificates-crypto-inventory when signing_material names one),
 signing jobs and the artifacts they signed, and signatures made outside AWS
-Signer. Status is draft: the query executed cleanly with zero rows because the
-verification account has no signing profiles, so the join was not exercised
-with data; the platform lookup and its algorithm values were observed in the
-platform catalogue entry. Run with stackql v1.2.1028 and aws provider
-v26.08.00444.
+Signer. Live verification covered one profile on the AWSLambda-SHA384-ECDSA
+platform, which returned ECDSA with SHA384; the RSA branch was observed only
+in the platform catalogue entry. Verified with stackql v1.2.1028 and aws
+provider v26.08.00444.
