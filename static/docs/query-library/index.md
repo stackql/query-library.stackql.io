@@ -6,7 +6,7 @@
 > (`<id>.json`) consumed by the stackql MCP server's `query_library_search`
 > and `query_library_get` tools.
 
-Build `ql-422b27dced3b6eb8` | 104 entries | machine catalogue:
+Build `ql-5697f8a2c039b481` | 104 entries | machine catalogue:
 [index.json](https://stackql.io/docs/query-library/index.json) |
 [manifest.json](https://stackql.io/docs/query-library/manifest.json)
 
@@ -119,7 +119,7 @@ Build `ql-422b27dced3b6eb8` | 104 entries | machine catalogue:
 - [GCP projects under an org or folder](https://stackql.io/docs/query-library/queries/google/cloudresourcemanager/projects-by-parent) (select; params: parent): Lists projects directly under a parent organization or folder with state, display name and labels; the fan-out dimension for any org-wide GCP audit.
 - [GCP projects at any depth under an org or folder](https://stackql.io/docs/query-library/queries/google/cloudresourcemanager/projects-org-wide) (select; params: parent): Lists every project under an organization or folder at any folder depth, walking the folder tree with a recursive CTE, with the folder path each project sits in.
 - [VPC firewall rules open to the internet on SSH or RDP](https://stackql.io/docs/query-library/queries/google/compute/firewall-internet-ssh-rdp) (select; params: project): Lists enabled ingress firewall rules that allow traffic from 0.0.0.0/0 or ::/0, with PASS/FAIL verdicts for CIS GCP Foundations controls 3.6 (SSH) and 3.7 (RDP).
-- [Load balancer HTTPS proxies with SSL policy and key exchange](https://stackql.io/docs/query-library/queries/google/compute/https-proxies-crypto-inventory) (select; params: project): Inventories target HTTPS proxies in a project across all regions with each proxy's SSL policy, certificates and QUIC setting, and the TLS floor and hybrid key exchange default that apply when no SSL policy is attached.
+- [Load balancer HTTPS proxies with SSL policy and default TLS floor](https://stackql.io/docs/query-library/queries/google/compute/https-proxies-crypto-inventory) (select; params: project): Inventories target HTTPS proxies in a project across all regions with each proxy's SSL policy, certificates and QUIC setting, and the documented TLS floor that applies when no SSL policy is attached.
 - [GCE instances in a project](https://stackql.io/docs/query-library/queries/google/compute/instances-by-zone) (select; params: project): Lists Compute Engine instances across every zone in a project in one call, with status, machine type and placement.
 - [GCE instances using the default compute service account](https://stackql.io/docs/query-library/queries/google/compute/instances-default-service-account) (select; params: project): Lists Compute Engine instances with their attached service account and scopes, with PASS/FAIL verdicts for CIS GCP Foundations controls 4.1 (default service account) and 4.2 (default service account with full API access).
 - [Global SSL policy TLS floor and post-quantum key exchange](https://stackql.io/docs/query-library/queries/google/compute/ssl-policy-crypto-inventory) (select; params: project, ssl_policy): Returns one global Compute Engine SSL policy by name with its profile, minimum TLS version, enabled features and post-quantum key exchange setting, classified as hybrid or classical public-key.

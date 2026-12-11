@@ -42,7 +42,7 @@ outputs:
   - name: subject_alternative_names
     type: string
     description: Subject alternative names summary, as returned
-  - name: key_algorithm_raw
+  - name: algorithm_raw
     type: string
     description: KeyAlgorithm exactly as the list call reports it, for example RSA-2048 or EC-prime256v1
   - name: algorithm
@@ -119,7 +119,7 @@ certificate_arn as asset_id,
 region as location,
 domain_name as subject_name,
 subject_alternative_name_summaries as subject_alternative_names,
-key_algorithm as key_algorithm_raw,
+key_algorithm as algorithm_raw,
 CASE
 WHEN key_alg = 'RSA_1024' OR key_alg = 'RSA_2048' OR key_alg = 'RSA_3072' OR key_alg = 'RSA_4096' THEN 'RSA'
 WHEN key_alg = 'EC_prime256v1' OR key_alg = 'EC_secp384r1' OR key_alg = 'EC_secp521r1' THEN 'EC'
@@ -159,8 +159,8 @@ certificate. The predicate is sent as the request's Includes filter with all
 seven documented key types. The list call reports the key algorithm with a
 hyphen, for example RSA-3072 and EC-secp384r1, while the API reference and the
 Includes filter spell the same values with an underscore; the entry reads
-either spelling and key_algorithm_raw keeps the value as returned. The two
-verdict columns answer different questions and should not be merged.
+either spelling and algorithm_raw keeps the value as returned. The two
+classification columns answer different questions and should not be merged.
 crypto_class is classical-public-key for every key algorithm ACM documents, so
 all of them are in scope for post-quantum migration; a null or unrecognised
 value returns review and a null algorithm, never a passing value. cnsa_suite
@@ -171,16 +171,17 @@ ML-KEM-1024, ML-DSA-87 and AES-256; Table II, CNSA 1.0, lists ECDH and ECDSA
 on P-384 and RSA with a 3072-bit minimum modulus; anything else is not-listed.
 So RSA_3072, RSA_4096 and EC_secp384r1 are cnsa-1.0, and RSA_1024, RSA_2048,
 EC_prime256v1 and EC_secp521r1 are not-listed; P-521 is not-listed because
-neither table names it. The verdict covers the certificate's own key, not the
-signature the issuing CA put on it; the signature algorithm is returned by
-DescribeCertificate per certificate, not by the list call. A key type added to
-ACM after this entry was written is not in the Includes list and will not be
-returned until it is added. Not visible here: certificates uploaded to IAM,
-certificates installed directly on instances or in containers, certificates
-held by CloudFront in another region (CloudFront uses us-east-1), private keys
-of imported certificates and how they were generated, and the chain above each
-certificate. The validity dates use the embedded SQLite backend's strftime; on
-a PostgreSQL backend use to_timestamp(not_before) and to_timestamp(not_after).
-Live verification covered two imported certificates, RSA 3072 and P-384; the
-other five key types rest on the documented list and the same spelling rule.
-Verified with stackql v1.2.1028 and aws provider v26.08.00444.
+neither table names it. The classification covers the certificate's own key,
+not the signature the issuing CA put on it; the signature algorithm is
+returned by DescribeCertificate per certificate, not by the list call. A key
+type added to ACM after this entry was written is not in the Includes list and
+will not be returned until it is added. Not visible here: certificates
+uploaded to IAM, certificates installed directly on instances or in
+containers, certificates held by CloudFront in another region (CloudFront uses
+us-east-1), private keys of imported certificates and how they were generated,
+and the chain above each certificate. The validity dates use the embedded
+SQLite backend's strftime; on a PostgreSQL backend use
+to_timestamp(not_before) and to_timestamp(not_after). Live verification
+covered two imported certificates, RSA 3072 and P-384; the other five key
+types rest on the documented list and the same spelling rule. Verified with
+stackql v1.2.1028 and aws provider v26.08.00444.

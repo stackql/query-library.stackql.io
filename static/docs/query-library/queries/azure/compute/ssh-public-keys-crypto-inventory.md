@@ -121,25 +121,25 @@ size is derived from the length of the encoded key (372, 544 and 716 base64
 characters for 2048, 3072 and 4096 bits with the standard exponent 65537),
 measured up to the first space so a trailing comment does not matter. An RSA
 key of any other length keeps a null parameter_set_identifier and a cnsa_suite
-of review. The two verdict columns answer different questions and should not
-be merged. crypto_class is classical-public-key for every SSH key type this
-entry recognises (RSA, DSA, ECDSA, Ed25519 and the security key variants), so
-all of them are in scope for post-quantum migration; a null key or a type it
-does not recognise returns review, never a passing value. cnsa_suite says only
-whether the algorithm and parameter are listed in the appendix of the NSA
-Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum
-(PP-26-4956, version 1.0, December 2026): Table I, CNSA 2.0, lists
-ML-KEM-1024, ML-DSA-87 and AES-256; Table II, CNSA 1.0, lists ECDH and ECDSA
-on P-384 and RSA with a 3072-bit minimum modulus; anything else is not-listed.
-So ECDSA on P-384 and RSA of 3072 bits or more are cnsa-1.0 and the other
-recognised types are not-listed. A public key stored with a trailing line
-break after the encoded key and no comment measures one character long and
-falls to review, which is the safe direction. An SSH public key resource is a
-stored key, not proof of use: it does not show which virtual machines were
-created with it. Not visible here: keys supplied inline when a virtual machine
-was created (they sit in each machine's OS profile), keys added to
-authorized_keys files afterwards, Microsoft Entra ID login to virtual
+of review. The two classification columns answer different questions and
+should not be merged. crypto_class is classical-public-key for every SSH key
+type this entry recognises (RSA, DSA, ECDSA, Ed25519 and the security key
+variants), so all of them are in scope for post-quantum migration; a null key
+or a type it does not recognise returns review, never a passing value.
+cnsa_suite says only whether the algorithm and parameter are listed in the
+appendix of the NSA Cybersecurity Advisory Immediate Actions to Push Toward
+Post-Quantum (PP-26-4956, version 1.0, December 2026): Table I, CNSA 2.0,
+lists ML-KEM-1024, ML-DSA-87 and AES-256; Table II, CNSA 1.0, lists ECDH and
+ECDSA on P-384 and RSA with a 3072-bit minimum modulus; anything else is
+not-listed. So ECDSA on P-384 and RSA of 3072 bits or more are cnsa-1.0 and
+the other recognised types are not-listed. A public key stored with a trailing
+line break after the encoded key and no comment measures one character too
+long and falls to review, which is the safe direction. An SSH public key
+resource is a stored key, not proof of use: it does not show which virtual
+machines were created with it. Not visible here: keys supplied inline when a
+virtual machine was created (they sit in each machine's OS profile), keys
+added to authorized_keys files afterwards, Microsoft Entra ID login to virtual
 machines, and where the private key is held. Live verification covered one RSA
-3072 key; the key parsing is the same expression the EC2 key pair and GitHub
-entries use, which was verified live against RSA 2048, RSA 4096 and Ed25519
-keys. Verified with stackql v1.2.1028 and azure provider v26.07.00420.
+3072 key; the EC2 key pair and GitHub entries measure an RSA key the same way
+and returned RSA 2048, RSA 4096 and Ed25519 keys live. Verified with stackql
+v1.2.1028 and azure provider v26.07.00420.

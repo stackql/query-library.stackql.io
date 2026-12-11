@@ -10,10 +10,10 @@ tags: [cloudflare, ssl, zones, security, cspm, compliance, encryption, inventory
 keywords: [post-quantum, pqc, quantum-safe, quantum-resistant, harvest now decrypt later, crypto agility, edge certificate, universal ssl, advanced certificate, certificate pack, signature algorithm, ECDSA, RSA, certificate expiry, CNSA 2.0, CBOM, cryptographic bill of materials]
 intent_keywords:
   - crypto inventory of cloudflare edge certificates
-  - which cloudflare certificates use rsa
+  - which cloudflare certificates are signed with rsa
   - list cloudflare certificate packs and their signature algorithms
   - when do my cloudflare edge certificates expire
-  - which cloudflare zones serve ecdsa certificates
+  - which cloudflare zones serve ecdsa signed certificates
 auth: [CLOUDFLARE_API_TOKEN]
 params: []
 outputs:
@@ -38,9 +38,9 @@ outputs:
   - name: signature_algorithm_raw
     type: string
     description: Signature type of the certificate exactly as reported, for example ECDSAWithSHA256 or SHA256WithRSA
-  - name: algorithm
+  - name: signature_algorithm
     type: string
-    description: Signature algorithm family - EC or RSA; null when the signature type is not recognised
+    description: Algorithm family of the signature the issuer put on the certificate - EC or RSA; null when the signature type is not recognised. Not the certificate's own key type
   - name: not_valid_after
     type: string
     description: Expiry of the certificate in UTC
@@ -94,7 +94,7 @@ json_extract(c.value, '$.signature') as signature_algorithm_raw,
 CASE
 WHEN json_extract(c.value, '$.signature') = 'SHA256WithRSA' OR json_extract(c.value, '$.signature') = 'SHA1WithRSA' THEN 'RSA'
 WHEN json_extract(c.value, '$.signature') = 'ECDSAWithSHA256' OR json_extract(c.value, '$.signature') = 'ECDSAWithSHA384' THEN 'EC'
-ELSE NULL END as algorithm,
+ELSE NULL END as signature_algorithm,
 json_extract(c.value, '$.expires_on') as not_valid_after,
 json_extract(c.value, '$.status') as state,
 p.id as certificate_pack_id,
@@ -115,17 +115,19 @@ json_each(p.certificates) c;
 The query joins the zone list to each zone's certificate packs and expands the
 certificates array of each pack with json_each, so a pack with two
 certificates yields two rows. The only algorithm Cloudflare reports per
-certificate is its signature type, so signature_algorithm_raw and algorithm
-describe the signature the issuer put on the certificate; the certificate's
-own key type, size and curve are not reported. crypto_class is
-classical-public-key for the four RSA and ECDSA signature types this entry
-recognises (ECDSAWithSHA256, ECDSAWithSHA384, SHA256WithRSA and SHA1WithRSA),
-so each is in scope for post-quantum migration, and a null or unrecognised
-type returns review, never a passing value. cnsa_suite is review on every row:
-the appendix tables of the NSA Cybersecurity Advisory Immediate Actions to
-Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026) list
-algorithms by parameter (ECDSA on P-384, RSA of 3072 bits or more), which a
-signature type alone does not settle. The hash in the signature type is
+certificate is its signature type, so signature_algorithm_raw and
+signature_algorithm describe the signature the issuer put on the certificate;
+the certificate's own key type, size and curve are not reported. crypto_class
+describes that signature too, where aws/acm/certificates-crypto-inventory
+describes the certificate's own key, so read the two apart when results are
+stacked. It is classical-public-key for the four RSA and ECDSA signature types
+this entry recognises (ECDSAWithSHA256, ECDSAWithSHA384, SHA256WithRSA and
+SHA1WithRSA), so each is in scope for post-quantum migration, and a null or
+unrecognised type returns review, never a passing value. cnsa_suite is review
+on every row: the appendix tables of the NSA Cybersecurity Advisory Immediate
+Actions to Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026)
+list algorithms by parameter (ECDSA on P-384, RSA of 3072 bits or more), which
+a signature type alone does not settle. The hash in the signature type is
 reported and not judged. A zone the token cannot read this data for answers
 403, which is logged to stderr while the zone is left out of the result with a
 clean exit, so compare the zones returned with the zone list before treating

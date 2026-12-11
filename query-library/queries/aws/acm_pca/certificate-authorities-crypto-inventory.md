@@ -38,7 +38,7 @@ outputs:
   - name: subject_name
     type: string
     description: Subject of the CA certificate, as returned
-  - name: key_algorithm_raw
+  - name: algorithm_raw
     type: string
     description: KeyAlgorithm exactly as reported, for example RSA_2048, EC_secp384r1 or ML_DSA_65
   - name: algorithm
@@ -46,7 +46,7 @@ outputs:
     description: Normalised algorithm - RSA, EC, ML-DSA or SM2; null when the key algorithm is not recognised
   - name: parameter_set_identifier
     type: string
-    description: RSA key size in bits or the ML-DSA parameter set; null for elliptic curve keys
+    description: RSA key size in bits or the ML-DSA parameter set; null for elliptic curve and SM2 keys
   - name: elliptic_curve
     type: string
     description: Curve for elliptic curve keys (P-256, P-384, P-521); null otherwise
@@ -88,11 +88,11 @@ related:
 ---
 
 Inventories the certificate authorities in AWS Private CA in one region. A CA
-key signs every certificate beneath it, so its algorithm sets the floor for a
-whole hierarchy. Each CA returns its key and signing algorithms as reported
-next to a normalised algorithm, then two separate classifications:
-post-quantum or classical public-key, and its listing in the CNSA tables
-published with the NSA advisory of December 2026.
+key signs the certificates the CA issues, so its algorithm belongs in the
+inventory next to the keys of those certificates. Each CA returns its key and
+signing algorithms as reported next to a normalised algorithm, then two
+separate classifications: post-quantum or classical public-key, and its
+listing in the CNSA tables published with the NSA advisory of December 2026.
 
 ## Query
 
@@ -103,7 +103,7 @@ SELECT
 arn as asset_id,
 region as location,
 json_extract(certificate_authority_configuration, '$.Subject') as subject_name,
-json_extract(certificate_authority_configuration, '$.KeyAlgorithm') as key_algorithm_raw,
+json_extract(certificate_authority_configuration, '$.KeyAlgorithm') as algorithm_raw,
 CASE
 WHEN json_extract(certificate_authority_configuration, '$.KeyAlgorithm') = 'RSA_2048' OR json_extract(certificate_authority_configuration, '$.KeyAlgorithm') = 'RSA_3072' OR json_extract(certificate_authority_configuration, '$.KeyAlgorithm') = 'RSA_4096' THEN 'RSA'
 WHEN json_extract(certificate_authority_configuration, '$.KeyAlgorithm') = 'EC_prime256v1' OR json_extract(certificate_authority_configuration, '$.KeyAlgorithm') = 'EC_secp384r1' OR json_extract(certificate_authority_configuration, '$.KeyAlgorithm') = 'EC_secp521r1' THEN 'EC'
@@ -147,8 +147,8 @@ WHERE region = '{{region}}';
 
 The key and signing algorithms sit inside the
 certificate_authority_configuration object, so they are read with
-json_extract. The two verdict columns answer different questions and should
-not be merged. crypto_class is pqc for the ML_DSA key algorithms and
+json_extract. The two classification columns answer different questions and
+should not be merged. crypto_class is pqc for the ML_DSA key algorithms and
 classical-public-key for RSA, elliptic curve and SM2, which are in scope for
 post-quantum migration whatever their size; a null or unrecognised value
 returns review and a null algorithm, never a passing value. cnsa_suite says
@@ -159,12 +159,13 @@ ML-KEM-1024, ML-DSA-87 and AES-256; Table II, CNSA 1.0, lists ECDH and ECDSA
 on P-384 and RSA with a 3072-bit minimum modulus; anything else is not-listed.
 So ML_DSA_87 is cnsa-2.0, RSA_3072, RSA_4096 and EC_secp384r1 are cnsa-1.0,
 and RSA_2048, EC_prime256v1, EC_secp521r1, ML_DSA_44, ML_DSA_65 and SM2 are
-not-listed. The verdict covers the CA key; the hash in signature_algorithm_raw
-is reported and not judged. The key algorithm values are the ten in the
-provider schema for this resource. Not visible here: the certificates each CA
-has issued and their keys, CAs run outside AWS Private CA (on instances, in
-CloudHSM or on premises), the parent that signed a subordinate CA when it is
-external, and revocation configuration. Status is draft: the query executed
-cleanly with zero rows because the verification account has no private CAs, so
-the JSON paths and the key algorithm values rest on the provider schema and
-were not observed. Run with stackql v1.2.1028 and aws provider v26.08.00444.
+not-listed. The classification covers the CA key; the hash in
+signature_algorithm_raw is reported and not judged. The key algorithm values
+are the ten in the provider schema for this resource. Not visible here: the
+certificates each CA has issued and their keys, CAs run outside AWS Private CA
+(on instances, in CloudHSM or on premises), the parent that signed a
+subordinate CA when it is external, and revocation configuration. Status is
+draft: the query executed cleanly with zero rows because the verification
+account has no private CAs, so the JSON paths and the key algorithm values
+rest on the provider schema and were not observed. Run with stackql v1.2.1028
+and aws provider v26.08.00444.

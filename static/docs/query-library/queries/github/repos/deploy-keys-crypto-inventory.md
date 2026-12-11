@@ -145,10 +145,10 @@ size is derived from the length of the encoded key (372, 544 and 716 base64
 characters for 2048, 3072 and 4096 bits with the standard exponent 65537),
 measured up to the first space so a trailing comment does not matter. An RSA
 key of any other length keeps a null parameter_set_identifier and a cnsa_suite
-of review. The two verdict columns answer different questions and should not
-be merged. crypto_class is classical-public-key for every key type GitHub
-documents (RSA, ECDSA, Ed25519 and their security key variants), so all of
-them are in scope for post-quantum migration; a type this entry does not
+of review. The two classification columns answer different questions and
+should not be merged. crypto_class is classical-public-key for every key type
+GitHub documents (RSA, ECDSA, Ed25519 and their security key variants), so all
+of them are in scope for post-quantum migration; a type this entry does not
 recognise returns review, never a passing value. cnsa_suite says only whether
 the algorithm and parameter are listed in the appendix of the NSA
 Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum
@@ -163,5 +163,6 @@ signing keys of members (see the related entries), GitHub App and OAuth
 credentials, personal access tokens, Actions secrets, and where the private
 half of a deploy key is stored. Live verification covered one read-only
 ed25519 deploy key; the RSA and ECDSA branches were checked offline against
-generated keys and against the member SSH keys entry, which uses the same key
-format. Verified with stackql v1.2.1028 and github provider v26.08.00448.
+generated keys, and the member SSH keys entry runs the same expressions and
+returned an RSA 4096 key live. Verified with stackql v1.2.1028 and github
+provider v26.08.00448.

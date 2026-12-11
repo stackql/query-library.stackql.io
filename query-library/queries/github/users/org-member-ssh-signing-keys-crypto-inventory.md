@@ -129,24 +129,25 @@ derived from the length of the encoded key (372, 544 and 716 base64 characters
 for 2048, 3072 and 4096 bits with the standard exponent 65537), measured up to
 the first space so a trailing comment does not matter. An RSA key of any other
 length keeps a null parameter_set_identifier and a cnsa_suite of review. The
-two verdict columns answer different questions and should not be merged.
-crypto_class is classical-public-key for every key type GitHub documents (RSA,
-ECDSA, Ed25519 and their security key variants), so all of them are in scope
-for post-quantum migration; a type this entry does not recognise returns
-review, never a passing value. cnsa_suite says only whether the algorithm and
-parameter are listed in the appendix of the NSA Cybersecurity Advisory
-Immediate Actions to Push Toward Post-Quantum (PP-26-4956, version 1.0,
-December 2026): Table I, CNSA 2.0, lists ML-KEM-1024, ML-DSA-87 and AES-256;
-Table II, CNSA 1.0, lists ECDH and ECDSA on P-384 and RSA with a 3072-bit
-minimum modulus; anything else is not-listed. So ECDSA on P-384 and RSA of
-3072 bits or more are cnsa-1.0 and the other recognised types are not-listed;
-the advisory names DSA, EdDSA and elliptic curves other than P-384 or P-521
-among its examples to check for, and P-521 is not-listed because neither table
-names it. Not visible here: GPG signing keys, for which the provider returns
-no algorithm field; S/MIME signing certificates; SSH authentication keys (see
+two classification columns answer different questions and should not be
+merged. crypto_class is classical-public-key for every key type GitHub
+documents (RSA, ECDSA, Ed25519 and their security key variants), so all of
+them are in scope for post-quantum migration; a type this entry does not
+recognise returns review, never a passing value. cnsa_suite says only whether
+the algorithm and parameter are listed in the appendix of the NSA
+Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum
+(PP-26-4956, version 1.0, December 2026): Table I, CNSA 2.0, lists
+ML-KEM-1024, ML-DSA-87 and AES-256; Table II, CNSA 1.0, lists ECDH and ECDSA
+on P-384 and RSA with a 3072-bit minimum modulus; anything else is not-listed.
+So ECDSA on P-384 and RSA of 3072 bits or more are cnsa-1.0 and the other
+recognised types are not-listed; the advisory names DSA, EdDSA and elliptic
+curves other than P-384 or P-521 among its examples to check for, and P-521 is
+not-listed because neither table names it. Not visible here: GPG signing keys,
+for which the provider returns no algorithm field; S/MIME signing
+certificates; SSH authentication keys (see
 github/users/org-member-ssh-keys-crypto-inventory); whether a repository
 requires signed commits; and where the private key is held. Live verification
 covered one ed25519 signing key; the RSA and ECDSA branches were checked
-offline against generated keys and against the member SSH keys entry, which
-uses the same key format. Verified with stackql v1.2.1028 and github provider
-v26.08.00448.
+offline against generated keys, and the member SSH keys entry runs the same
+expressions and returned an RSA 4096 key live. Verified with stackql v1.2.1028
+and github provider v26.08.00448.

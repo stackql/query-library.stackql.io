@@ -1,5 +1,5 @@
 {
-  "build_id": "ql-422b27dced3b6eb8",
+  "build_id": "ql-5697f8a2c039b481",
   "entries": [
     {
       "id": "aws/acm/certificates-crypto-inventory",
@@ -1099,9 +1099,9 @@
         "where are we using rsa in kms",
         "list kms key algorithms and key specs",
         "cnsa 2.0 check for kms keys",
-        "build a cbom of aws kms keys",
+        "list aws kms keys for a cbom",
         "which kms keys are asymmetric",
-        "post-quantum readiness inventory for aws"
+        "post-quantum readiness inventory of aws kms keys"
       ],
       "mutation": false,
       "verb": "select",
@@ -1894,7 +1894,7 @@
         "list azure key vault key types and sizes",
         "which azure keys are not post-quantum",
         "cnsa check for azure key vault keys",
-        "post-quantum readiness inventory for azure"
+        "post-quantum readiness inventory of azure key vault keys"
       ],
       "mutation": false,
       "verb": "select",
@@ -1962,7 +1962,6 @@
         "cspm",
         "compliance",
         "encryption",
-        "network",
         "inventory",
         "crypto-inventory",
         "crypto-protocols"
@@ -2131,7 +2130,6 @@
         "cspm",
         "compliance",
         "encryption",
-        "network",
         "inventory",
         "crypto-inventory",
         "crypto-protocols"
@@ -2604,10 +2602,10 @@
       ],
       "intent_keywords": [
         "crypto inventory of cloudflare edge certificates",
-        "which cloudflare certificates use rsa",
+        "which cloudflare certificates are signed with rsa",
         "list cloudflare certificate packs and their signature algorithms",
         "when do my cloudflare edge certificates expire",
-        "which cloudflare zones serve ecdsa certificates"
+        "which cloudflare zones serve ecdsa signed certificates"
       ],
       "mutation": false,
       "verb": "select",
@@ -3630,9 +3628,9 @@
         "where are we using rsa in google cloud kms",
         "list cloud kms key algorithms",
         "cnsa 2.0 check for google kms keys",
-        "build a cbom of google cloud kms keys",
+        "list google cloud kms keys for a cbom",
         "which google kms keys are asymmetric",
-        "post-quantum readiness inventory for google cloud"
+        "post-quantum readiness inventory of google cloud kms keys"
       ],
       "mutation": false,
       "verb": "select",
@@ -3839,8 +3837,8 @@
     },
     {
       "id": "google/compute/https-proxies-crypto-inventory",
-      "title": "Load balancer HTTPS proxies with SSL policy and key exchange",
-      "description": "Inventories target HTTPS proxies in a project across all regions with each proxy's SSL policy, certificates and QUIC setting, and the TLS floor and hybrid key exchange default that apply when no SSL policy is attached.",
+      "title": "Load balancer HTTPS proxies with SSL policy and default TLS floor",
+      "description": "Inventories target HTTPS proxies in a project across all regions with each proxy's SSL policy, certificates and QUIC setting, and the documented TLS floor that applies when no SSL policy is attached.",
       "providers": [
         "google"
       ],
@@ -4254,7 +4252,7 @@
         "where are we using rsa in google cloud kms",
         "list cloud kms key algorithms",
         "cnsa 2.0 check for google kms keys",
-        "build a cbom of google cloud kms keys",
+        "list google cloud kms keys for a cbom",
         "list all kms keys in a google project in one call"
       ],
       "mutation": false,

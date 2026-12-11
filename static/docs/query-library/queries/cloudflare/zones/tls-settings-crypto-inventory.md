@@ -89,8 +89,8 @@ unrecognised value is review, never a passing value. hybrid means the hybrid
 key agreement is offered, not that a given visitor negotiates it - that
 depends on the client, and a zone with a floor below 1.3 also accepts
 connections that use a classical key agreement. HTTP/3 also runs on TLS 1.3
-and its zone setting is not read here. No CNSA verdict is given: the NSA
-Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum
+and its zone setting is not read here. No CNSA classification is given: the
+NSA Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum
 (PP-26-4956, version 1.0, December 2026) names TLS 1.3 as the target, with TLS
 1.2 under CNSA 1.0 where 1.3 is not possible, and points to RFC 10024 for
 hybrid key exchange without naming a group. A zone the token cannot read this
@@ -98,8 +98,7 @@ data for answers 403, which is logged to stderr while the zone is left out of
 the result with a clean exit, so compare the zones returned with the zone list
 before treating the result as complete. Not visible here: per-hostname TLS
 settings that override the zone, the cipher suite list, the connection from
-Cloudflare to the origin (automatic key exchange and its compliance
-requirements are not exposed by the provider), Cloudflare Tunnel, and which
-key agreement a connection negotiated. Live verification covered seven zones,
-all with a floor of 1.0 and TLS 1.3 on. Verified with stackql v1.2.1028 and
-cloudflare provider v26.07.00424.
+Cloudflare to the origin, whose key agreement the provider does not expose,
+Cloudflare Tunnel, and which key agreement a connection negotiated. Live
+verification covered seven zones, all with a floor of 1.0 and TLS 1.3 on.
+Verified with stackql v1.2.1028 and cloudflare provider v26.07.00424.

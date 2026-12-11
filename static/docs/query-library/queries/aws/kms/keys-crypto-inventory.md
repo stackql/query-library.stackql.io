@@ -14,9 +14,9 @@ intent_keywords:
   - where are we using rsa in kms
   - list kms key algorithms and key specs
   - cnsa 2.0 check for kms keys
-  - build a cbom of aws kms keys
+  - list aws kms keys for a cbom
   - which kms keys are asymmetric
-  - post-quantum readiness inventory for aws
+  - post-quantum readiness inventory of aws kms keys
 auth: [AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY]
 permissions: ["kms:ListKeys", "kms:DescribeKey"]
 params:
@@ -43,10 +43,10 @@ outputs:
     description: KeySpec exactly as KMS reports it, for example RSA_2048 or SYMMETRIC_DEFAULT
   - name: algorithm
     type: string
-    description: Normalised algorithm - AES, RSA, EC, EdDSA, SM2, HMAC, ML-DSA or ML-KEM; null when the key spec is not recognised
+    description: Normalised algorithm - AES, RSA, EC, EdDSA, SM2, HMAC, ML-DSA or ML-KEM; null when the key spec is not recognised, and for SYMMETRIC_DEFAULT in a China Region
   - name: parameter_set_identifier
     type: string
-    description: Key size in bits or the ML-DSA or ML-KEM parameter set; null for elliptic curve keys
+    description: Key size in bits or the ML-DSA or ML-KEM parameter set; null for elliptic curve, Edwards curve and SM2 keys
   - name: elliptic_curve
     type: string
     description: Curve for elliptic curve and Edwards keys (P-256, P-384, P-521, secp256k1, Ed25519); null otherwise
@@ -73,7 +73,7 @@ outputs:
     description: pqc, classical-public-key, symmetric, or review when the key spec is null or not recognised
   - name: cnsa_suite
     type: string
-    description: cnsa-2.0, cnsa-1.0 or not-listed against the NSA advisory appendix tables; review when the key spec is null or not recognised
+    description: cnsa-2.0, cnsa-1.0 or not-listed against the NSA advisory appendix tables; review when the key spec is null or not recognised, and for SYMMETRIC_DEFAULT in a China Region
 cost:
   fan_out: region
   expensive: false
@@ -105,7 +105,7 @@ d.arn as asset_id,
 l.region as location,
 d.key_spec as algorithm_raw,
 CASE
-WHEN d.key_spec = 'SYMMETRIC_DEFAULT' THEN 'AES'
+WHEN d.key_spec = 'SYMMETRIC_DEFAULT' AND substr(l.region, 1, 3) <> 'cn-' THEN 'AES'
 WHEN d.key_spec = 'RSA_2048' OR d.key_spec = 'RSA_3072' OR d.key_spec = 'RSA_4096' THEN 'RSA'
 WHEN d.key_spec = 'ECC_NIST_P256' OR d.key_spec = 'ECC_NIST_P384' OR d.key_spec = 'ECC_NIST_P521' OR d.key_spec = 'ECC_SECG_P256K1' THEN 'EC'
 WHEN d.key_spec = 'ECC_NIST_EDWARDS25519' THEN 'EdDSA'
@@ -115,7 +115,7 @@ WHEN d.key_spec = 'ML_DSA_44' OR d.key_spec = 'ML_DSA_65' OR d.key_spec = 'ML_DS
 WHEN d.key_spec = 'ML_KEM_512' OR d.key_spec = 'ML_KEM_768' OR d.key_spec = 'ML_KEM_1024' THEN 'ML-KEM'
 ELSE NULL END as algorithm,
 CASE
-WHEN d.key_spec = 'SYMMETRIC_DEFAULT' THEN '256'
+WHEN d.key_spec = 'SYMMETRIC_DEFAULT' AND substr(l.region, 1, 3) <> 'cn-' THEN '256'
 WHEN d.key_spec = 'RSA_2048' THEN '2048'
 WHEN d.key_spec = 'RSA_3072' THEN '3072'
 WHEN d.key_spec = 'RSA_4096' THEN '4096'
@@ -149,7 +149,7 @@ WHEN d.key_spec = 'RSA_2048' OR d.key_spec = 'RSA_3072' OR d.key_spec = 'RSA_409
 WHEN d.key_spec = 'SYMMETRIC_DEFAULT' OR d.key_spec = 'HMAC_224' OR d.key_spec = 'HMAC_256' OR d.key_spec = 'HMAC_384' OR d.key_spec = 'HMAC_512' THEN 'symmetric'
 ELSE 'review' END as crypto_class,
 CASE
-WHEN d.key_spec = 'ML_DSA_87' OR d.key_spec = 'ML_KEM_1024' OR d.key_spec = 'SYMMETRIC_DEFAULT' THEN 'cnsa-2.0'
+WHEN d.key_spec = 'ML_DSA_87' OR d.key_spec = 'ML_KEM_1024' OR (d.key_spec = 'SYMMETRIC_DEFAULT' AND substr(l.region, 1, 3) <> 'cn-') THEN 'cnsa-2.0'
 WHEN d.key_spec = 'RSA_3072' OR d.key_spec = 'RSA_4096' OR d.key_spec = 'ECC_NIST_P384' THEN 'cnsa-1.0'
 WHEN d.key_spec = 'RSA_2048' OR d.key_spec = 'ECC_NIST_P256' OR d.key_spec = 'ECC_NIST_P521' OR d.key_spec = 'ECC_SECG_P256K1' OR d.key_spec = 'ECC_NIST_EDWARDS25519' OR d.key_spec = 'SM2' OR d.key_spec = 'HMAC_224' OR d.key_spec = 'HMAC_256' OR d.key_spec = 'HMAC_384' OR d.key_spec = 'HMAC_512' OR d.key_spec = 'ML_DSA_44' OR d.key_spec = 'ML_DSA_65' OR d.key_spec = 'ML_KEM_512' OR d.key_spec = 'ML_KEM_768' THEN 'not-listed'
 ELSE 'review' END as cnsa_suite
@@ -167,7 +167,8 @@ is the native request field name KeyId, and the d side needs its own region
 predicate. AWS managed keys are included and marked key_manager = AWS; add
 d.key_manager = 'CUSTOMER' to the WHERE clause to leave them out. To sweep
 several regions replace the region predicate with l.region IN (...).
-The two verdict columns answer different questions and should not be merged.
+The two classification columns answer different questions and should not be
+merged.
 crypto_class says what kind of cryptography the key is: pqc for the ML-DSA
 and ML-KEM key specs, classical-public-key for RSA, elliptic curve, Edwards
 curve and SM2 key specs (in scope for post-quantum migration whatever their
@@ -179,14 +180,19 @@ AES-256; Table II, CNSA 1.0, lists ECDH and ECDSA on P-384 and RSA with a
 3072-bit minimum modulus; everything else KMS offers is not-listed. So
 RSA_3072 is classical-public-key and cnsa-1.0, RSA_2048 is
 classical-public-key and not-listed, and ML_DSA_65 is pqc and not-listed.
-P-521 is not-listed because neither table names it, although the advisory's
-own examples of curves to check for exclude P-384 and P-521. HMAC key specs
+P-521 is not-listed because neither table names it; the advisory's examples
+of what an inventory should look for name elliptic curves other than P-384 or
+P-521. HMAC key specs
 are not-listed because the tables list hash functions but no MAC
-construction. Both verdicts fail closed: a null key spec or one this entry
+construction. Both classifications fail closed: a null key spec or one this
+entry
 does not recognise returns review and a null algorithm, never a passing
 value. SYMMETRIC_DEFAULT is mapped to AES-256 per the KMS key spec
-reference; in the China Regions it is a 128-bit SM4 key, so disregard the
-algorithm and cnsa_suite values there. The ML_KEM key specs are taken from
+reference, which also states that in the China Regions it is a 128-bit SM4
+key. The tables do not list SM4, so for a region name beginning with cn- the
+algorithm and parameter_set_identifier are null and cnsa_suite is review,
+while crypto_class stays symmetric; that branch was not run against a China
+Region. The ML_KEM key specs are taken from
 the current KMS key spec reference and were not yet in the aws provider's
 schema enum at the time of writing; the column passes any value through as a
 string. The key spec says what the key is, not how it is used: signing,
@@ -199,5 +205,7 @@ keys and key pairs handed out by GenerateDataKey and GenerateDataKeyPair,
 keys held directly in CloudHSM, and any key on a host or inside an
 application. creation_date uses the embedded SQLite backend's strftime; on a
 PostgreSQL backend use to_timestamp(d.creation_date). Verified with stackql
-v1.2.1028 and aws provider v26.08.00444. An empty result means the region
-has no KMS keys.
+v1.2.1028 and aws provider v26.08.00444. Live verification covered the
+SYMMETRIC_DEFAULT, RSA_3072, ECC_NIST_P384, ML_DSA_65 and HMAC_256 key specs;
+the other key specs rest on the KMS key spec reference. An empty result means
+the region has no KMS keys.

@@ -30,7 +30,7 @@ outputs:
     type: string
     description: Always related-crypto-material, the CycloneDX CBOM asset type for keys
   - name: asset_id
-    type: integer
+    type: string
     description: GitHub id of the SSH key
   - name: owner
     type: string
@@ -43,13 +43,10 @@ outputs:
     description: Normalised algorithm - RSA, DSA, EdDSA or EC; null when the key type is not recognised
   - name: parameter_set_identifier
     type: string
-    description: RSA modulus size in bits (2048, 3072 or 4096) derived from the encoded key length; null for other sizes and key types
+    description: RSA modulus size in bits (2048, 3072 or 4096) derived from the public key; null for other key types and for an RSA key of any other size
   - name: elliptic_curve
     type: string
     description: Curve for ECDSA and Ed25519 keys (P-256, P-384, P-521, Ed25519); null otherwise
-  - name: public_key_chars
-    type: integer
-    description: Length of the public key string, the fact the RSA size is derived from
   - name: creation_date
     type: string
     description: When the key was added to the account
@@ -94,12 +91,12 @@ CASE
 WHEN substr(k.key, 1, 8) = 'ssh-rsa ' THEN 'RSA'
 WHEN substr(k.key, 1, 8) = 'ssh-dss ' THEN 'DSA'
 WHEN substr(k.key, 1, 12) = 'ssh-ed25519 ' OR substr(k.key, 1, 27) = 'sk-ssh-ed25519@openssh.com ' THEN 'EdDSA'
-WHEN substr(k.key, 1, 11) = 'ecdsa-sha2-' OR substr(k.key, 1, 35) = 'sk-ecdsa-sha2-nistp256@openssh.com ' THEN 'EC'
+WHEN substr(k.key, 1, 20) = 'ecdsa-sha2-nistp256 ' OR substr(k.key, 1, 20) = 'ecdsa-sha2-nistp384 ' OR substr(k.key, 1, 20) = 'ecdsa-sha2-nistp521 ' OR substr(k.key, 1, 35) = 'sk-ecdsa-sha2-nistp256@openssh.com ' THEN 'EC'
 ELSE NULL END as algorithm,
 CASE
-WHEN substr(k.key, 1, 8) = 'ssh-rsa ' AND length(k.key) = 380 THEN '2048'
-WHEN substr(k.key, 1, 8) = 'ssh-rsa ' AND length(k.key) = 552 THEN '3072'
-WHEN substr(k.key, 1, 8) = 'ssh-rsa ' AND length(k.key) = 724 THEN '4096'
+WHEN substr(k.key, 1, 8) = 'ssh-rsa ' AND instr(substr(k.key, 9) || ' ', ' ') = 373 THEN '2048'
+WHEN substr(k.key, 1, 8) = 'ssh-rsa ' AND instr(substr(k.key, 9) || ' ', ' ') = 545 THEN '3072'
+WHEN substr(k.key, 1, 8) = 'ssh-rsa ' AND instr(substr(k.key, 9) || ' ', ' ') = 717 THEN '4096'
 ELSE NULL END as parameter_set_identifier,
 CASE
 WHEN substr(k.key, 1, 12) = 'ssh-ed25519 ' OR substr(k.key, 1, 27) = 'sk-ssh-ed25519@openssh.com ' THEN 'Ed25519'
@@ -107,7 +104,6 @@ WHEN substr(k.key, 1, 20) = 'ecdsa-sha2-nistp256 ' OR substr(k.key, 1, 35) = 'sk
 WHEN substr(k.key, 1, 20) = 'ecdsa-sha2-nistp384 ' THEN 'P-384'
 WHEN substr(k.key, 1, 20) = 'ecdsa-sha2-nistp521 ' THEN 'P-521'
 ELSE NULL END as elliptic_curve,
-length(k.key) as public_key_chars,
 k.created_at as creation_date,
 k.last_used,
 CASE
@@ -115,8 +111,8 @@ WHEN substr(k.key, 1, 8) = 'ssh-rsa ' OR substr(k.key, 1, 8) = 'ssh-dss ' OR sub
 ELSE 'review' END as crypto_class,
 CASE
 WHEN substr(k.key, 1, 20) = 'ecdsa-sha2-nistp384 ' THEN 'cnsa-1.0'
-WHEN substr(k.key, 1, 8) = 'ssh-rsa ' AND (length(k.key) = 552 OR length(k.key) = 724) THEN 'cnsa-1.0'
-WHEN substr(k.key, 1, 8) = 'ssh-rsa ' AND length(k.key) = 380 THEN 'not-listed'
+WHEN substr(k.key, 1, 8) = 'ssh-rsa ' AND (instr(substr(k.key, 9) || ' ', ' ') = 545 OR instr(substr(k.key, 9) || ' ', ' ') = 717) THEN 'cnsa-1.0'
+WHEN substr(k.key, 1, 8) = 'ssh-rsa ' AND instr(substr(k.key, 9) || ' ', ' ') = 373 THEN 'not-listed'
 WHEN substr(k.key, 1, 8) = 'ssh-dss ' OR substr(k.key, 1, 12) = 'ssh-ed25519 ' OR substr(k.key, 1, 27) = 'sk-ssh-ed25519@openssh.com ' OR substr(k.key, 1, 20) = 'ecdsa-sha2-nistp256 ' OR substr(k.key, 1, 20) = 'ecdsa-sha2-nistp521 ' OR substr(k.key, 1, 35) = 'sk-ecdsa-sha2-nistp256@openssh.com ' THEN 'not-listed'
 ELSE 'review' END as cnsa_suite
 FROM github.orgs.members m
@@ -134,11 +130,12 @@ key titles are not exposed to other users. The members list shows concealed
 members only when the token belongs to an organization member, so run it as
 a member for a complete result. The API does not state a key's type or size,
 so both are read from the public key string: the type is the prefix before
-the first space, and an RSA modulus size is derived from the encoded length
-(380, 552 and 724 characters for 2048, 3072 and 4096 bits with the standard
-exponent 65537). An RSA key of any other length keeps a null
-parameter_set_identifier and a cnsa_suite of review. The two verdict columns
-answer different questions. crypto_class is classical-public-key for every
+the first space, and an RSA modulus size is derived from the length of the
+encoded key (372, 544 and 716 base64 characters for 2048, 3072 and 4096 bits
+with the standard exponent 65537), measured up to the first space so a
+trailing comment does not matter. An RSA key of any other length keeps a null
+parameter_set_identifier and a cnsa_suite of review. The two classification
+columns answer different questions and should not be merged. crypto_class is classical-public-key for every
 key type GitHub documents (RSA, ECDSA, Ed25519 and their security key
 variants), so all of them are in scope for post-quantum migration; a type
 this entry does not recognise returns review, never a passing value. The
@@ -153,6 +150,8 @@ among its examples to check for. P-521 is not-listed because neither table
 names it. Not visible here: SSH signing keys and GPG keys (separate
 resources), deploy keys (per repository), SSH certificate authorities,
 personal access tokens, keys of outside collaborators, and whether a member
-holds the matching private key on a hardware token or on disk. Verified
-with stackql v1.2.1028 and github provider v26.08.00448. An empty result
+holds the matching private key on a hardware token or on disk. Live
+verification covered three ed25519 keys and one RSA 4096 key; the other RSA
+sizes and the ECDSA branches were checked offline against generated keys.
+Verified with stackql v1.2.1028 and github provider v26.08.00448. An empty result
 means no visible member has a verified SSH key.

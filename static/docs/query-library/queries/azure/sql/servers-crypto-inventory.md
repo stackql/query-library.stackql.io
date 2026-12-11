@@ -102,17 +102,17 @@ min_version so it stands out, as does a null or unrecognised setting.
 crypto_class is review on every row, by design: the setting fixes the protocol
 floor only, and the control plane does not state which key exchange groups the
 server offers, so this entry does not claim a server is classical or hybrid.
-No CNSA verdict is given: the NSA Cybersecurity Advisory Immediate Actions to
-Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026) names TLS
-1.3 as the target, with TLS 1.2 under CNSA 1.0 where 1.3 is not possible, and
-points to RFC 10024 for hybrid key exchange without naming a group. Not
-visible here: Azure SQL Managed Instance and the other Azure database services
-(different resources, each with its own TLS setting), the server certificate
-and its key, the transparent data encryption protector key (see
-azure/key_vault/keys-crypto-inventory when it is customer managed), and what
-TLS version clients actually connect with. Status is draft: the query executed
-cleanly against a live subscription, but the call returned an empty list
-because the subscription holds no resource of this kind, so the call path is
-verified and no value was observed; the values the CASE branches on come from
-the provider schema. Written against stackql v1.2.1028 and azure provider
+No CNSA classification is given: the NSA Cybersecurity Advisory Immediate
+Actions to Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026)
+names TLS 1.3 as the target, with TLS 1.2 under CNSA 1.0 where 1.3 is not
+possible, and points to RFC 10024 for hybrid key exchange without naming a
+group. Not visible here: Azure SQL Managed Instance and the other Azure
+database services (different resources, each with its own TLS setting), the
+server certificate and its key, the transparent data encryption protector key
+(see azure/key_vault/keys-crypto-inventory when it is customer managed), and
+what TLS version clients actually connect with. Status is draft: the query
+executed cleanly against a live subscription, but the call returned an empty
+list because the subscription holds no resource of this kind, so the call path
+is verified and no value was observed; the values the CASE branches on come
+from the provider schema. Written against stackql v1.2.1028 and azure provider
 v26.07.00420.

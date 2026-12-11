@@ -125,8 +125,8 @@ and rds-ca-rsa2048-g1 is not-listed. rds-ca-ecc384-g1 is review, not cnsa-1.0:
 the documentation gives the key as ECC 384 without naming the curve, and the
 table lists P-384 specifically. Any identifier this entry does not list,
 including a retired or future CA, returns review and a null algorithm. The
-verdicts describe the CA that signs the instance's server certificate, not the
-server certificate's own key, which the control plane does not report.
+classifications describe the CA that signs the instance's server certificate,
+not the server certificate's own key, which the control plane does not report.
 certificate_details is returned as the API gives it and holds the CA
 identifier and the expiry of the instance's current server certificate. Not
 visible here: the TLS versions and cipher suites the engine accepts and

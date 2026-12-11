@@ -44,9 +44,9 @@ outputs:
   - name: domain_name
     type: string
     description: The distribution's cloudfront.net domain name
-  - name: status
+  - name: state
     type: string
-    description: Deployment status of the distribution
+    description: Deployment status of the distribution, as reported
   - name: default_certificate
     type: string
     description: true when the distribution uses the default cloudfront.net certificate
@@ -89,7 +89,7 @@ arn as asset_id,
 'tls' as protocol_type,
 json_extract(distribution_config, '$.ViewerCertificate.MinimumProtocolVersion') as policy,
 domain_name,
-status,
+status as state,
 json_extract(distribution_config, '$.ViewerCertificate.CloudFrontDefaultCertificate') as default_certificate,
 json_extract(distribution_config, '$.ViewerCertificate.ACMCertificateArn') as acm_certificate_arn,
 json_extract(distribution_config, '$.ViewerCertificate.SSLSupportMethod') as ssl_support_method,
@@ -125,13 +125,13 @@ is offered, not that a given viewer negotiates it - that depends on the
 client, and a policy with a floor below 1.3 also accepts connections that use
 a classical group. A distribution on the default cloudfront.net certificate
 reports TLSv1, which is what the verified distribution returned. No CNSA
-verdict is given: the NSA Cybersecurity Advisory Immediate Actions to Push
-Toward Post-Quantum (PP-26-4956, version 1.0, December 2026) names TLS 1.3 as
-the target, with TLS 1.2 under CNSA 1.0 where 1.3 is not possible, and points
-to RFC 10024 for hybrid key exchange without naming a group. Not visible here:
-the connection from CloudFront to the origin (origin protocol policy and
-origin TLS versions sit under Origins in distribution_config), the key
-algorithm of the attached certificate (see
+classification is given: the NSA Cybersecurity Advisory Immediate Actions to
+Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026) names TLS
+1.3 as the target, with TLS 1.2 under CNSA 1.0 where 1.3 is not possible, and
+points to RFC 10024 for hybrid key exchange without naming a group. Not
+visible here: the connection from CloudFront to the origin (origin protocol
+policy and origin TLS versions sit under Origins in distribution_config), the
+key algorithm of the attached certificate (see
 aws/acm/certificates-crypto-inventory), key groups used for signed URLs and
 cookies, field-level encryption keys, and which group a connection negotiated.
 Verified with stackql v1.2.1028 and aws provider v26.08.00444.

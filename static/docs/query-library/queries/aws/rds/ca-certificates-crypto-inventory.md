@@ -142,5 +142,6 @@ your databases use - see aws/rds/db-instances-crypto-inventory for that. Not
 visible here: the DB server certificate each instance presents and its own
 key, the TLS versions and cipher suites a database engine accepts (engine
 parameters), whether clients are required to use TLS, and Aurora, Redshift or
-DocumentDB settings. Verified with stackql v1.2.1028 and aws provider
-v26.08.00444.
+DocumentDB settings. Live verification covered the three CAs the region
+offers: rds-ca-rsa2048-g1, rds-ca-rsa4096-g1 and rds-ca-ecc384-g1. Verified
+with stackql v1.2.1028 and aws provider v26.08.00444.

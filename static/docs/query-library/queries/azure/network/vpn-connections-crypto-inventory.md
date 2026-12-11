@@ -5,7 +5,7 @@ verb: select
 status: draft
 providers: [azure]
 services: [network]
-tags: [azure, network, security, cspm, compliance, encryption, network, inventory, crypto-inventory, crypto-protocols]
+tags: [azure, network, security, cspm, compliance, encryption, inventory, crypto-inventory, crypto-protocols]
 keywords: [post-quantum, pqc, quantum-safe, quantum-resistant, harvest now decrypt later, crypto agility, ipsec, ike, ikev2, diffie-hellman, dh group, pfs, vpn gateway, site-to-site vpn, key exchange, CNSA 2.0, CBOM, cryptographic bill of materials]
 intent_keywords:
   - crypto inventory of azure vpn connections
@@ -42,7 +42,7 @@ outputs:
     description: Azure region of the connection
   - name: protocol_type
     type: string
-    description: Always ipsec
+    description: ipsec for the IPsec and Vnet2Vnet connection types; null for ExpressRoute, VPNClient and any other type
   - name: name
     type: string
     description: Connection name
@@ -90,7 +90,9 @@ SELECT
 'protocol' as asset_type,
 id as asset_id,
 location,
-'ipsec' as protocol_type,
+CASE
+WHEN connection_type = 'IPsec' OR connection_type = 'Vnet2Vnet' THEN 'ipsec'
+ELSE NULL END as protocol_type,
 name,
 connection_type,
 connection_protocol as versions_raw,
@@ -108,26 +110,29 @@ AND resource_group_name = '{{resource_group_name}}';
 
 ## Notes
 
-Connections are listed per resource group. The Diffie-Hellman group is read
-from the first custom IPsec policy on the connection. The provider schema
-names eight values for it: None, DHGroup1, DHGroup2, DHGroup14, DHGroup2048,
-DHGroup24, ECP256 and ECP384. The seven named groups are classical
-Diffie-Hellman groups, so a connection that names one is classical-public-key
-and in scope for post-quantum migration; a connection with no custom policy
-runs on Azure's default proposals, which the control plane does not list, and
-is review, as is a group of None or a value this entry does not recognise.
-Which classical group matters too - the NSA Cybersecurity Advisory Immediate
-Actions to Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026)
-names deprecated Diffie-Hellman groups among the things an inventory should
-look for - so read key_exchange_raw and pfs_raw. The shared key and
-authorization key columns of the resource are deliberately not selected. Not
-visible here: the configuration of the on-premises device, which proposal a
-tunnel negotiated, point-to-site VPN configuration on the gateway itself,
-Virtual WAN VPN sites (different resources), and ExpressRoute encryption.
-Status is draft: the query executed cleanly against a live subscription, but
-the call returned an empty list because the subscription holds no resource of
-this kind, so the call path is verified and no value was observed; the values
-the CASE branches on come from the provider schema. The JSON paths into
-ipsec_policies use the property names of the Azure REST API and have not been
-observed through the provider. Written against stackql v1.2.1028 and azure
-provider v26.07.00420.
+Connections are listed per resource group, and the list holds every connection
+type in the provider schema: IPsec, Vnet2Vnet, ExpressRoute and VPNClient.
+protocol_type is ipsec for the first two, which the Azure VPN Gateway
+documentation describes as tunnels using IPsec/IKE, and null for the others,
+which this entry does not describe. The Diffie-Hellman group is read from the
+first custom IPsec policy on the connection. The provider schema names eight
+values for it: None, DHGroup1, DHGroup2, DHGroup14, DHGroup2048, DHGroup24,
+ECP256 and ECP384. The seven named groups are classical Diffie-Hellman groups,
+so a connection that names one is classical-public-key and in scope for
+post-quantum migration; a connection with no custom policy runs on Azure's
+default proposals, which the control plane does not list, and is review, as is
+a group of None or a value this entry does not recognise. Which classical
+group matters too - the NSA Cybersecurity Advisory Immediate Actions to Push
+Toward Post-Quantum (PP-26-4956, version 1.0, December 2026) names deprecated
+Diffie-Hellman groups among the things an inventory should look for - so read
+key_exchange_raw and pfs_raw. The shared key and authorization key columns of
+the resource are deliberately not selected. Not visible here: the
+configuration of the on-premises device, which proposal a tunnel negotiated,
+point-to-site VPN configuration on the gateway itself, Virtual WAN VPN sites
+(different resources), and ExpressRoute encryption. Status is draft: the query
+executed cleanly against a live subscription, but the call returned an empty
+list because the subscription holds no resource of this kind, so the call path
+is verified and no value was observed; the values the CASE branches on come
+from the provider schema. The JSON paths into ipsec_policies use the property
+names of the Azure REST API and have not been observed through the provider.
+Written against stackql v1.2.1028 and azure provider v26.07.00420.

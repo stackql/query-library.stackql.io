@@ -5,7 +5,7 @@ verb: select
 status: draft
 providers: [azure]
 services: [network]
-tags: [azure, network, security, cspm, compliance, encryption, network, inventory, crypto-inventory, crypto-protocols]
+tags: [azure, network, security, cspm, compliance, encryption, inventory, crypto-inventory, crypto-protocols]
 keywords: [post-quantum, pqc, quantum-safe, quantum-resistant, harvest now decrypt later, crypto agility, ssl policy, tls policy, minimum protocol version, tls 1.3, application gateway, cipher suites, predefined policy, CNSA 2.0, CBOM, cryptographic bill of materials]
 intent_keywords:
   - which application gateways allow tls 1.0
@@ -120,12 +120,12 @@ floor has to be read from the policy name in the Azure documentation, because
 this entry does not encode that table. crypto_class is review on every row, by
 design: the control plane states the policy and cipher suites but not the key
 exchange groups, so this entry does not claim a gateway is classical or
-hybrid. No CNSA verdict is given: the NSA Cybersecurity Advisory Immediate
-Actions to Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026)
-names TLS 1.3 as the target, with TLS 1.2 under CNSA 1.0 where 1.3 is not
-possible, and points to RFC 10024 for hybrid key exchange without naming a
-group. Not visible here: per-listener SSL profiles that override the gateway
-policy (the ssl_profiles column of the same resource), the listener
+hybrid. No CNSA classification is given: the NSA Cybersecurity Advisory
+Immediate Actions to Push Toward Post-Quantum (PP-26-4956, version 1.0,
+December 2026) names TLS 1.3 as the target, with TLS 1.2 under CNSA 1.0 where
+1.3 is not possible, and points to RFC 10024 for hybrid key exchange without
+naming a group. Not visible here: per-listener SSL profiles that override the
+gateway policy (the ssl_profiles column of the same resource), the listener
 certificates and their keys, the connection from the gateway to its backends,
 Azure Front Door and API Management (different resources), and what a client
 actually negotiated. Status is draft: the query executed cleanly against a

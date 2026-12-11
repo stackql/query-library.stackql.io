@@ -125,7 +125,7 @@ cleanly with zero rows and the stderr line error processing response: unknown
 key items_, whatever the region holds. Do not read that as a region with no
 custom domains. Take the names from awscc.apigateway.domain_names_list_only
 for the region, which is a Cloud Control list call, and run this entry once
-per name; a name that does not exist returns a 404. Both verdict columns
+per name; a name that does not exist returns a 404. Both derived columns
 branch on the security policy name. The API Gateway documentation lists the
 legacy policies TLS_1_0 and TLS_1_2 and the enhanced policies whose names
 begin with SecurityPolicy_, and states that policies containing PQ in the
@@ -133,15 +133,15 @@ title use post-quantum cryptography to implement hybrid key exchange. So the
 four PQ policies are hybrid, the other eight documented policies are
 classical-public-key, and a null policy or a name this entry does not list is
 review with a null min_version, never a passing value. hybrid means the policy
-offers a hybrid group, not that a given client negotiates one. No CNSA verdict
-is given: the NSA Cybersecurity Advisory Immediate Actions to Push Toward
-Post-Quantum (PP-26-4956, version 1.0, December 2026) names TLS 1.3 as the
-target, with TLS 1.2 under CNSA 1.0 where 1.3 is not possible, and points to
-RFC 10024 for hybrid key exchange without naming a group. Not visible here:
-the default execute-api endpoint of each API, which is not a custom domain
-name; HTTP and WebSocket API custom domains (a different resource,
-aws.apigatewayv2); the key algorithm of the attached certificate (see
-aws/acm/certificates-crypto-inventory); mutual TLS truststores; and the
+offers a hybrid group, not that a given client negotiates one. No CNSA
+classification is given: the NSA Cybersecurity Advisory Immediate Actions to
+Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026) names TLS
+1.3 as the target, with TLS 1.2 under CNSA 1.0 where 1.3 is not possible, and
+points to RFC 10024 for hybrid key exchange without naming a group. Not
+visible here: the default execute-api endpoint of each API, which is not a
+custom domain name; HTTP and WebSocket API custom domains (a different
+resource, aws.apigatewayv2); the key algorithm of the attached certificate
+(see aws/acm/certificates-crypto-inventory); mutual TLS truststores; and the
 connection from API Gateway to its integrations. Live verification covered one
 regional domain on SecurityPolicy_TLS13_1_2_PQ_2025_09, which returned hybrid
 with a floor of 1.2; the other policy names rest on the documented policy

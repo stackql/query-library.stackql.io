@@ -14,7 +14,7 @@ intent_keywords:
   - list azure key vault key types and sizes
   - which azure keys are not post-quantum
   - cnsa check for azure key vault keys
-  - post-quantum readiness inventory for azure
+  - post-quantum readiness inventory of azure key vault keys
 auth: [AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET]
 permissions: ["Microsoft.KeyVault/vaults/keys/read"]
 params:
@@ -146,11 +146,11 @@ that resource returns every resource in the subscription, not only vaults. The
 keys list call returns only each key's attributes and URI, so the query joins
 the key list to itself: the l side is the list call and the d side issues one
 get per key, which is where the key type, size, curve and permitted operations
-come from. The two verdict columns answer different questions and should not
-be merged. crypto_class is classical-public-key for the four key types the
-provider schema names for vault keys (RSA, RSA-HSM, EC and EC-HSM), so every
-key is in scope for post-quantum migration whatever its size; a null or
-unrecognised key type returns review and a null algorithm, never a passing
+come from. The two classification columns answer different questions and
+should not be merged. crypto_class is classical-public-key for the four key
+types the provider schema names for vault keys (RSA, RSA-HSM, EC and EC-HSM),
+so every key is in scope for post-quantum migration whatever its size; a null
+or unrecognised key type returns review and a null algorithm, never a passing
 value. cnsa_suite says only whether the algorithm and parameter are listed in
 the appendix of the NSA Cybersecurity Advisory Immediate Actions to Push
 Toward Post-Quantum (PP-26-4956, version 1.0, December 2026): Table I, CNSA

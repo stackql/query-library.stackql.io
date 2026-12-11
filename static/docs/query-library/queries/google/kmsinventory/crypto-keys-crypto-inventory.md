@@ -14,7 +14,7 @@ intent_keywords:
   - where are we using rsa in google cloud kms
   - list cloud kms key algorithms
   - cnsa 2.0 check for google kms keys
-  - build a cbom of google cloud kms keys
+  - list google cloud kms keys for a cbom
   - list all kms keys in a google project in one call
 auth: [GOOGLE_CREDENTIALS]
 permissions: ["cloudkms.cryptoKeys.list"]
@@ -166,10 +166,10 @@ FROM ks;
 The KMS Inventory API (kmsinventory.googleapis.com) must be enabled on the
 project; when it is not, the call returns 403 SERVICE_DISABLED and the key
 ring walk is the fallback. location is read from the key's resource name. The
-two verdict columns answer different questions and should not be merged.
-crypto_class says what kind of cryptography the key is: pqc for the ML-KEM,
-ML-DSA and SLH-DSA algorithms, hybrid for KEM_XWING (which the Cloud KMS
-documentation describes as a hybrid of ML-KEM-768 and X25519),
+two classification columns answer different questions and should not be
+merged. crypto_class says what kind of cryptography the key is: pqc for the
+ML-KEM, ML-DSA and SLH-DSA algorithms, hybrid for KEM_XWING (which the Cloud
+KMS documentation describes as a hybrid of ML-KEM-768 and X25519),
 classical-public-key for RSA, elliptic curve and Edwards curve algorithms
 including the KEM_ECDH key agreement algorithms (in scope for post-quantum
 migration whatever their size), and symmetric for AES and HMAC. cnsa_suite
@@ -181,19 +181,20 @@ on P-384 and RSA with a 3072-bit minimum modulus; anything else is not-listed.
 So the AES-256 algorithms, ML_KEM_1024 and the ML_DSA_87 algorithms are
 cnsa-2.0; RSA of 3072 or 4096 bits and the P-384 algorithms are cnsa-1.0; RSA
 2048, P-256, secp256k1, Ed25519, AES-128, HMAC, ML_KEM_768, KEM_XWING,
-ML_DSA_44, ML_DSA_65 and SLH-DSA are not-listed. The verdict covers the key
-algorithm and its size or curve only: the digest that is part of many Google
-algorithm names (SHA256, SHA512, SHA1) is not judged, although the same tables
-list SHA-384 and SHA-512 as hashes. GOOGLE_SYMMETRIC_ENCRYPTION and
+ML_DSA_44, ML_DSA_65 and SLH-DSA are not-listed. The classification covers the
+key algorithm and its size or curve only: the digest that is part of many
+Google algorithm names (SHA256, SHA512, SHA1) is not judged, although the same
+tables list SHA-384 and SHA-512 as hashes. GOOGLE_SYMMETRIC_ENCRYPTION and
 EXTERNAL_SYMMETRIC_ENCRYPTION are mapped to AES-256 per the Cloud KMS
 algorithms reference; for the external one the key material is held in an
-external key manager and Google reports only the algorithm. Both verdicts fail
-closed: a null algorithm, CRYPTO_KEY_VERSION_ALGORITHM_UNSPECIFIED or a value
-this entry does not list returns review and a null algorithm, never a passing
-value. The CASE branches cover the 49 algorithm values in the provider schema
-other than the unspecified one. algorithm_raw is the key's version template,
-which is what new versions are created with; an existing version made before a
-template change can differ and is listed per key by
+external key manager and Google reports only the algorithm. Both
+classifications fail closed: a null algorithm,
+CRYPTO_KEY_VERSION_ALGORITHM_UNSPECIFIED or a value this entry does not list
+returns review and a null algorithm, never a passing value. The CASE branches
+cover the 49 algorithm values in the provider schema other than the
+unspecified one. algorithm_raw is the key's version template, which is what
+new versions are created with; an existing version made before a template
+change can differ and is listed per key by
 google.cloudkms.crypto_key_versions. Not visible here: individual key versions
 and their states, key material imported into Cloud KMS and how it was
 generated, keys held in an external key manager, Google-managed encryption

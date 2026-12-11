@@ -125,8 +125,8 @@ RSA modulus size from the length of the encoded key: 372, 544 and 716 base64
 characters for 2048, 3072 and 4096 bits with the standard exponent 65537,
 measured up to the first space after the ssh-rsa prefix so the trailing key
 name does not matter. An RSA key of any other length keeps a null
-parameter_set_identifier and a cnsa_suite of review. The two verdict columns
-answer different questions and should not be merged. crypto_class is
+parameter_set_identifier and a cnsa_suite of review. The two classification
+columns answer different questions and should not be merged. crypto_class is
 classical-public-key for both key types EC2 documents, rsa and ed25519, so
 every key pair is in scope for post-quantum migration whatever its size; a key
 type this entry does not recognise returns review, never a passing value.
@@ -136,13 +136,14 @@ Post-Quantum (PP-26-4956, version 1.0, December 2026): Table I, CNSA 2.0,
 lists ML-KEM-1024, ML-DSA-87 and AES-256; Table II, CNSA 1.0, lists ECDH and
 ECDSA on P-384 and RSA with a 3072-bit minimum modulus; anything else is
 not-listed. So an RSA 3072 or 4096 key pair is cnsa-1.0, and RSA 2048 and
-ed25519 are not-listed; the advisory names EdDSA among its examples to check
-for. Live verification covered RSA 2048, RSA 4096 and ed25519 key pairs; the
-RSA 3072 branch rests on the encoding arithmetic, checked offline against a
-generated key. A key pair is a registration, not proof of use: it does not
-show which instances were launched with the key (that is the key_name
-attribute of each instance), keys added to an instance's authorized_keys file
-after launch, EC2 Instance Connect or Session Manager access, or where the
-private key is held. To sweep several regions replace the region predicate
-with region IN (...). Verified with stackql v1.2.1028 and aws provider
-v26.08.00444. An empty result means the region has no key pairs.
+ed25519 are not-listed. EdDSA is one of the algorithms the advisory gives as
+examples of what an inventory should look for. Live verification covered RSA
+2048, RSA 4096 and ed25519 key pairs; the RSA 3072 branch rests on the
+encoding arithmetic, checked offline against a generated key. A key pair is a
+registration, not proof of use: it does not show which instances were launched
+with the key (that is the key_name attribute of each instance), keys added to
+an instance's authorized_keys file after launch, EC2 Instance Connect or
+Session Manager access, or where the private key is held. To sweep several
+regions replace the region predicate with region IN (...). Verified with
+stackql v1.2.1028 and aws provider v26.08.00444. An empty result means the
+region has no key pairs.

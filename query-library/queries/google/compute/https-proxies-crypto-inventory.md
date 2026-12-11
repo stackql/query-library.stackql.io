@@ -1,6 +1,6 @@
 ---
-title: Load balancer HTTPS proxies with SSL policy and key exchange
-description: Inventories target HTTPS proxies in a project across all regions with each proxy's SSL policy, certificates and QUIC setting, and the TLS floor and hybrid key exchange default that apply when no SSL policy is attached.
+title: Load balancer HTTPS proxies with SSL policy and default TLS floor
+description: Inventories target HTTPS proxies in a project across all regions with each proxy's SSL policy, certificates and QUIC setting, and the documented TLS floor that applies when no SSL policy is attached.
 verb: select
 status: stable
 last_verified: "2026-12-11"
@@ -61,10 +61,10 @@ outputs:
     description: Server TLS policy URL used for mutual TLS; null when not set
   - name: min_version
     type: string
-    description: 1.0 when no SSL policy is attached, the documented default; null when a policy is attached (read it from the policy)
+    description: 1.0 when no SSL policy is attached - the documented default, not a value the API returns; null when a policy is attached (read it from the policy)
   - name: crypto_class
     type: string
-    description: hybrid when no SSL policy is attached, the documented default; review when a policy is attached, because the policy decides
+    description: Always review; a proxy names an SSL policy or none and does not itself state the key exchange on offer
 cost:
   fan_out: project
   expensive: false
@@ -77,9 +77,9 @@ related:
 
 Inventories the target HTTPS proxies behind Application Load Balancers in one
 project, across global and regional scopes, and shows which SSL policy governs
-each one. A proxy without a policy runs on Google's documented defaults, which
-this entry reports; a proxy with a policy points at the policy that decides
-its protocol floor and key exchange.
+each one. A proxy without a policy runs on Google's documented defaults, of
+which this entry reports the protocol floor; a proxy with a policy points at
+the policy that decides its protocol floor and key exchange.
 
 ## Query
 
@@ -100,36 +100,39 @@ serverTlsPolicy as server_tls_policy,
 CASE
 WHEN sslPolicy IS NULL THEN '1.0'
 ELSE NULL END as min_version,
-CASE
-WHEN sslPolicy IS NULL THEN 'hybrid'
-ELSE 'review' END as crypto_class
+'review' as crypto_class
 FROM google.compute.target_https_proxies
 WHERE project = '{{project}}';
 ```
 
 ## Notes
 
-Both derived columns follow the Google Cloud SSL policies documentation. It
-states that a target proxy with no SSL policy behaves as if it had the
-COMPATIBLE profile with a minimum TLS version of 1.0, and that post-quantum
-key exchange with X25519MLKEM768, a hybrid of classical and post-quantum
-algorithms, has been enabled by default since October 2026 on all load
-balancers that support SSL policies, including when no policy is attached. So
-a proxy without a policy is reported with a floor of 1.0 and a crypto_class of
-hybrid. A proxy with a policy is review with a null min_version, because the
-policy sets both and can defer the hybrid key exchange; look the policy up by
-name with google/compute/ssl-policy-crypto-inventory. hybrid means the hybrid
-group is offered to clients that advertise TLS 1.3 and X25519MLKEM768, not
-that a given connection negotiates it. No CNSA verdict is given: the NSA
-Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum
-(PP-26-4956, version 1.0, December 2026) names TLS 1.3 as the target, with TLS
-1.2 under CNSA 1.0 where 1.3 is not possible, and points to RFC 10024 for
-hybrid key exchange without naming a group. Not visible here: target SSL
-proxies and their policies (a different resource), the key algorithm of the
-attached certificates, the connection from the load balancer to its backends
-(the documentation states post-quantum key exchange applies to the client side
-only), passthrough load balancers where TLS ends on the backend, and which
-group a connection negotiated. Live verification covered one global proxy with
-an SSL policy attached, which returned review as described; the branch for a
-proxy with no policy rests on the documentation. Verified with stackql
-v1.2.1028 and google provider v26.08.00446.
+min_version follows the Google Cloud SSL policies documentation, which states
+that a target proxy with no SSL policy behaves as if it had the COMPATIBLE
+profile with a minimum TLS version of 1.0. So a proxy without a policy is
+reported with a floor of 1.0; that is the documented default and not a value
+the API returns. A proxy with a policy has a null min_version because the
+policy sets the floor. crypto_class is review on every row, by design. Where a
+policy is attached the policy decides and can defer the hybrid key exchange;
+look a global policy up by name with
+google/compute/ssl-policy-crypto-inventory. Where none is attached, the same
+documentation states that post-quantum key exchange with X25519MLKEM768, a
+hybrid of classical and post-quantum algorithms, has been enabled by default
+since October 2026 on all load balancers that support SSL policies, but the
+proxy resource has no field that states it, and this entry does not report
+hybrid on the strength of an absent value. A regional proxy names a regional
+SSL policy, which that entry cannot look up: it reads global policies only,
+because the provider has no get by name for regional ones. No CNSA
+classification is given: the NSA Cybersecurity Advisory Immediate Actions to
+Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026) names TLS
+1.3 as the target, with TLS 1.2 under CNSA 1.0 where 1.3 is not possible, and
+points to RFC 10024 for hybrid key exchange without naming a group. Not
+visible here: target SSL proxies and their policies (a different resource),
+the key algorithm of the attached certificates, the connection from the load
+balancer to its backends (the documentation states post-quantum key exchange
+applies to the client side only), passthrough load balancers where TLS ends on
+the backend, and which group a connection negotiated. Live verification
+covered one global proxy with an SSL policy attached, which returned review
+and a null min_version; a proxy without a policy was not observed, so the 1.0
+floor rests on the documentation. Verified with stackql v1.2.1028 and google
+provider v26.08.00446.

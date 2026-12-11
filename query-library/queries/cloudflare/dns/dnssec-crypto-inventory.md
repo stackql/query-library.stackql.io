@@ -123,9 +123,14 @@ P-256 is in neither table, so algorithm 13 is not-listed. Every other row is
 review: a zone with DNSSEC disabled returns a null algorithm and is listed
 with review so an unsigned zone is never read as a pass, and an algorithm
 number this entry does not recognise is review too. The digest algorithm is
-reported and not judged. Not visible here: the DS record actually published at
-the registrar, multi-signer and presigned setups in which another provider
-holds keys, zones hosted elsewhere, and resolver-side validation. The
+reported and not judged. The other Cloudflare entries in this pack use the
+same zone join, and there a zone the token could not read answered 403, which
+was logged to stderr while the zone was left out of the result with a clean
+exit. That was not observed for the DNSSEC resource, which answered for every
+zone in verification, so compare the zones returned with the zone list before
+treating the result as complete. Not visible here: the DS record actually
+published at the registrar, multi-signer and presigned setups in which another
+provider holds keys, zones hosted elsewhere, and resolver-side validation. The
 Cloudflare API documentation describes the status as based on the desired
 state and the presence of the necessary records, so a pending zone is not an
 active one; read the state column before treating a zone as signed and

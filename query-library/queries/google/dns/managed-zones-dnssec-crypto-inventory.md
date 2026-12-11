@@ -52,6 +52,9 @@ outputs:
   - name: crypto_class
     type: string
     description: classical-public-key when DNSSEC is on or in transfer; review when it is off, not configured or in a state not recognised
+  - name: cnsa_suite
+    type: string
+    description: Always review; a zone has two key specs, returned raw in key_specs_raw, and this entry does not classify them
 cost:
   fan_out: project
   expensive: false
@@ -82,7 +85,8 @@ json_extract(dnssecConfig, '$.nonExistence') as non_existence,
 creationTime as creation_date,
 CASE
 WHEN json_extract(dnssecConfig, '$.state') = 'on' OR json_extract(dnssecConfig, '$.state') = 'transfer' THEN 'classical-public-key'
-ELSE 'review' END as crypto_class
+ELSE 'review' END as crypto_class,
+'review' as cnsa_suite
 FROM google.dns.managed_zones
 WHERE project = '{{project}}';
 ```
@@ -94,18 +98,20 @@ rsasha256, rsasha512, ecdsap256sha256 and ecdsap384sha384) are all RSA or
 elliptic curve signature algorithms, so a zone with DNSSEC on or in transfer
 is classical-public-key whatever its key specs. Every other row is review: a
 zone with DNSSEC off or never configured has no signing key, and is listed
-with review so an unsigned or unrecognised zone is never read as a pass. No
-CNSA verdict is given because a zone has two key specs and they are returned
-raw; read the algorithm and keyLength of each from key_specs_raw (ECDSA on
-P-384 and RSA of 3072 bits or more are the entries in Table II of the NSA
-Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum
+with review so an unsigned or unrecognised zone is never read as a pass.
+cnsa_suite is review on every row because a zone has two key specs and they
+are returned raw; read the algorithm and keyLength of each from key_specs_raw
+(ECDSA on P-384 and RSA of 3072 bits or more are the entries in Table II of
+the NSA Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum
 (PP-26-4956, version 1.0, December 2026)). key_specs_raw is the configuration
 applied when keys are generated; the keys actually in service, with algorithm,
 length, key tag and active flag, are listed per zone by google.dns.dns_keys,
 which returned 404 for the unsigned private zone in verification. A zone that
 was never configured for DNSSEC shows a null state. Not visible here: the DS
 record at the registrar or parent zone, zones hosted with another DNS
-provider, and resolver-side DNSSEC validation. Status is draft: the query
+provider, and resolver-side DNSSEC validation. Status is draft: an earlier run
 returned a row for a private zone with no DNSSEC configuration, so the call
-and columns are verified but no DNSSEC state or key spec was observed. Run
-with stackql v1.2.1028 and google provider v26.08.00446.
+and columns are verified, but no DNSSEC state or key spec was observed, and
+the last run returned zero rows because the verification project no longer
+holds a managed zone. Run with stackql v1.2.1028 and google provider
+v26.08.00446.

@@ -115,22 +115,24 @@ no security policy. crypto_class is derived from the policy name. The Elastic
 Load Balancing documentation states that security policies with PQ in their
 names offer hybrid post-quantum key exchange on TLS 1.3 connections only, so a
 PQ-named policy is hybrid, any other name beginning with ELBSecurityPolicy- is
-classical-public-key, and a null or unrecognised policy is review. hybrid
-means the policy offers a hybrid group, not that a given connection negotiates
-one - that depends on the client, and the negotiated group is recorded in the
-load balancer's connection logs, not in the control plane. The lowest protocol
-version is not derived here; match policy to asset_id in
-aws/elbv2/ssl-policies-crypto-inventory for the versions each policy allows.
-No CNSA verdict is given: the NSA Cybersecurity Advisory Immediate Actions to
-Push Toward Post-Quantum (PP-26-4956, version 1.0, December 2026) names TLS
-1.3 as the target, with TLS 1.2 under CNSA 1.0 where 1.3 is not possible, and
-points to RFC 10024 for hybrid key exchange without naming a group. Not
-visible here: Classic Load Balancers (a different resource, aws.elb),
-additional certificates beyond the default one, the key algorithm of the
-certificate (see aws/acm/certificates-crypto-inventory), mutual TLS trust
-stores, the connection from the load balancer to its targets, and TLS
-terminated on instances or in containers behind a TCP listener. Status is
-draft: the query executed cleanly with zero rows because the verification
+classical-public-key, and a null or unrecognised policy is review. The match
+is on the name pattern and not on a list of names, so a predefined policy AWS
+adds after this entry was written is classified by the same rule without
+having been seen. hybrid means the policy offers a hybrid group, not that a
+given connection negotiates one - that depends on the client, and the
+negotiated group is recorded in the load balancer's connection logs, not in
+the control plane. The lowest protocol version is not derived here; match
+policy to asset_id in aws/elbv2/ssl-policies-crypto-inventory for the versions
+each policy allows. No CNSA classification is given: the NSA Cybersecurity
+Advisory Immediate Actions to Push Toward Post-Quantum (PP-26-4956, version
+1.0, December 2026) names TLS 1.3 as the target, with TLS 1.2 under CNSA 1.0
+where 1.3 is not possible, and points to RFC 10024 for hybrid key exchange
+without naming a group. Not visible here: Classic Load Balancers (a different
+resource, aws.elb), additional certificates beyond the default one, the key
+algorithm of the certificate (see aws/acm/certificates-crypto-inventory),
+mutual TLS trust stores, the connection from the load balancer to its targets,
+and TLS terminated on instances or in containers behind a TCP listener. Status
+is draft: the query executed cleanly with zero rows because the verification
 account has no load balancers, so the listener columns were checked against
 the provider schema only and no policy value was observed. Run with stackql
 v1.2.1028 and aws provider v26.08.00444.
