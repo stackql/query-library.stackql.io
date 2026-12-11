@@ -2,7 +2,8 @@
 title: Key Vault key types and sizes for cryptographic inventory
 description: Inventories the keys in one Azure key vault with key type, RSA size or elliptic curve, permitted operations and attributes, classified as classical public-key with a CNSA suite listing.
 verb: select
-status: draft
+status: stable
+last_verified: "2026-12-11"
 providers: [azure]
 services: [key_vault]
 tags: [azure, key_vault, security, cspm, compliance, encryption, inventory, crypto-inventory, crypto-keys]
@@ -79,7 +80,7 @@ outputs:
 cost:
   fan_out: none
   expensive: false
-  notes: One keys list call for the vault, paginated
+  notes: One keys list call for the vault plus one get call per key
 related:
   - azure/key_vault/vaults-recoverable-cis
   - aws/kms/keys-crypto-inventory
@@ -98,67 +99,69 @@ appear in the CNSA tables published with the NSA advisory of December 2026.
 SELECT
 'azure' as provider,
 'related-crypto-material' as asset_type,
-id as asset_id,
-location,
-name,
-kty as algorithm_raw,
+d.id as asset_id,
+d.location,
+d.name,
+d.kty as algorithm_raw,
 CASE
-WHEN (kty = 'RSA' OR kty = 'RSA-HSM') THEN 'RSA'
-WHEN (kty = 'EC' OR kty = 'EC-HSM') THEN 'EC'
+WHEN (d.kty = 'RSA' OR d.kty = 'RSA-HSM') THEN 'RSA'
+WHEN (d.kty = 'EC' OR d.kty = 'EC-HSM') THEN 'EC'
 ELSE NULL END as algorithm,
 CASE
-WHEN (kty = 'RSA' OR kty = 'RSA-HSM') AND key_size = 2048 THEN '2048'
-WHEN (kty = 'RSA' OR kty = 'RSA-HSM') AND key_size = 3072 THEN '3072'
-WHEN (kty = 'RSA' OR kty = 'RSA-HSM') AND key_size = 4096 THEN '4096'
+WHEN (d.kty = 'RSA' OR d.kty = 'RSA-HSM') AND d.key_size = 2048 THEN '2048'
+WHEN (d.kty = 'RSA' OR d.kty = 'RSA-HSM') AND d.key_size = 3072 THEN '3072'
+WHEN (d.kty = 'RSA' OR d.kty = 'RSA-HSM') AND d.key_size = 4096 THEN '4096'
 ELSE NULL END as parameter_set_identifier,
 CASE
-WHEN (kty = 'EC' OR kty = 'EC-HSM') AND curve_name = 'P-256' THEN 'P-256'
-WHEN (kty = 'EC' OR kty = 'EC-HSM') AND curve_name = 'P-384' THEN 'P-384'
-WHEN (kty = 'EC' OR kty = 'EC-HSM') AND curve_name = 'P-521' THEN 'P-521'
-WHEN (kty = 'EC' OR kty = 'EC-HSM') AND curve_name = 'P-256K' THEN 'secp256k1'
+WHEN (d.kty = 'EC' OR d.kty = 'EC-HSM') AND d.curve_name = 'P-256' THEN 'P-256'
+WHEN (d.kty = 'EC' OR d.kty = 'EC-HSM') AND d.curve_name = 'P-384' THEN 'P-384'
+WHEN (d.kty = 'EC' OR d.kty = 'EC-HSM') AND d.curve_name = 'P-521' THEN 'P-521'
+WHEN (d.kty = 'EC' OR d.kty = 'EC-HSM') AND d.curve_name = 'P-256K' THEN 'secp256k1'
 ELSE NULL END as elliptic_curve,
-key_ops as key_usage,
-attributes,
-key_uri,
+d.key_ops as key_usage,
+d.attributes,
+d.key_uri,
 CASE
-WHEN (kty = 'RSA' OR kty = 'RSA-HSM') OR (kty = 'EC' OR kty = 'EC-HSM') THEN 'classical-public-key'
+WHEN (d.kty = 'RSA' OR d.kty = 'RSA-HSM') OR (d.kty = 'EC' OR d.kty = 'EC-HSM') THEN 'classical-public-key'
 ELSE 'review' END as crypto_class,
 CASE
-WHEN (kty = 'RSA' OR kty = 'RSA-HSM') AND (key_size = 3072 OR key_size = 4096) THEN 'cnsa-1.0'
-WHEN (kty = 'EC' OR kty = 'EC-HSM') AND curve_name = 'P-384' THEN 'cnsa-1.0'
-WHEN (kty = 'RSA' OR kty = 'RSA-HSM') AND key_size = 2048 THEN 'not-listed'
-WHEN (kty = 'EC' OR kty = 'EC-HSM') AND (curve_name = 'P-256' OR curve_name = 'P-521' OR curve_name = 'P-256K') THEN 'not-listed'
+WHEN (d.kty = 'RSA' OR d.kty = 'RSA-HSM') AND (d.key_size = 3072 OR d.key_size = 4096) THEN 'cnsa-1.0'
+WHEN (d.kty = 'EC' OR d.kty = 'EC-HSM') AND d.curve_name = 'P-384' THEN 'cnsa-1.0'
+WHEN (d.kty = 'RSA' OR d.kty = 'RSA-HSM') AND d.key_size = 2048 THEN 'not-listed'
+WHEN (d.kty = 'EC' OR d.kty = 'EC-HSM') AND (d.curve_name = 'P-256' OR d.curve_name = 'P-521' OR d.curve_name = 'P-256K') THEN 'not-listed'
 ELSE 'review' END as cnsa_suite
-FROM azure.key_vault.keys
-WHERE subscription_id = '{{subscription_id}}'
-AND resource_group_name = '{{resource_group_name}}'
-AND vault_name = '{{vault_name}}';
+FROM azure.key_vault.keys l
+INNER JOIN azure.key_vault.keys d ON d.key_name = l.name AND d.subscription_id = l.subscription_id AND d.resource_group_name = l.resource_group_name AND d.vault_name = l.vault_name
+WHERE l.subscription_id = '{{subscription_id}}'
+AND l.resource_group_name = '{{resource_group_name}}'
+AND l.vault_name = '{{vault_name}}';
 ```
 
 ## Notes
 
 Keys are listed per vault, so this is a query for one vault; list the vaults
-of a subscription first (azure.key_vault.vaults) and run it for each. The two
-verdict columns answer different questions and should not be merged.
-crypto_class is classical-public-key for the four key types the provider
-schema names for vault keys (RSA, RSA-HSM, EC and EC-HSM), so every key is in
-scope for post-quantum migration whatever its size; a null or unrecognised key
-type returns review and a null algorithm, never a passing value. cnsa_suite
-says only whether the algorithm and parameter are listed in the appendix of
-the NSA Cybersecurity Advisory Immediate Actions to Push Toward Post-Quantum
-(PP-26-4956, version 1.0, December 2026): Table I, CNSA 2.0, lists
-ML-KEM-1024, ML-DSA-87 and AES-256; Table II, CNSA 1.0, lists ECDH and ECDSA
-on P-384 and RSA with a 3072-bit minimum modulus; anything else is not-listed.
-So RSA of 3072 or 4096 bits and EC on P-384 are cnsa-1.0, and RSA 2048, P-256,
-P-521 and P-256K (secp256k1) are not-listed; P-521 is not-listed because
-neither table names it. A key whose size or curve is missing from the list
+of a subscription first (azure.key_vault.vaults) and run it for each. The keys
+list call returns only each key's attributes and URI, so the query joins the
+key list to itself: the l side is the list call and the d side issues one get
+per key, which is where the key type, size, curve and permitted operations
+come from. The two verdict columns answer different questions and should not
+be merged. crypto_class is classical-public-key for the four key types the
+provider schema names for vault keys (RSA, RSA-HSM, EC and EC-HSM), so every
+key is in scope for post-quantum migration whatever its size; a null or
+unrecognised key type returns review and a null algorithm, never a passing
+value. cnsa_suite says only whether the algorithm and parameter are listed in
+the appendix of the NSA Cybersecurity Advisory Immediate Actions to Push
+Toward Post-Quantum (PP-26-4956, version 1.0, December 2026): Table I, CNSA
+2.0, lists ML-KEM-1024, ML-DSA-87 and AES-256; Table II, CNSA 1.0, lists ECDH
+and ECDSA on P-384 and RSA with a 3072-bit minimum modulus; anything else is
+not-listed. So RSA of 3072 or 4096 bits and EC on P-384 are cnsa-1.0, and RSA
+2048, P-256, P-521 and P-256K (secp256k1) are not-listed; P-521 is not-listed
+because neither table names it. A key whose size or curve is missing from the
 response, or is a value this entry does not list, is review. Not visible here:
 keys in a Managed HSM, including symmetric oct keys (a different resource,
 azure.key_vault.managed_hsm_keys); older versions of each key; secrets and
 certificates held in the vault, whose key material this call does not
 describe; how imported key material was generated; and any key on a host or
-inside an application. Status is draft: the query executed cleanly against a
-live subscription, but the call returned an empty list because the
-subscription holds no resource of this kind, so the call path is verified and
-no value was observed; the values the CASE branches on come from the provider
-schema. Written against stackql v1.2.1028 and azure provider v26.07.00420.
+inside an application. Live verification covered one software EC key on P-384;
+the RSA and HSM branches rest on the provider schema. Verified with stackql
+v1.2.1028 and azure provider v26.07.00420.

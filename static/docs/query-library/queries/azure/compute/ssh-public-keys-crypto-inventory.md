@@ -2,7 +2,8 @@
 title: Azure SSH public key algorithms for cryptographic inventory
 description: Inventories the SSH public key resources in a subscription with key type and RSA size derived from the public key, classified as classical public-key with a CNSA suite listing.
 verb: select
-status: draft
+status: stable
+last_verified: "2026-12-11"
 providers: [azure]
 services: [compute]
 tags: [azure, compute, security, identity, inventory, crypto-inventory, crypto-keys]
@@ -138,11 +139,7 @@ stored key, not proof of use: it does not show which virtual machines were
 created with it. Not visible here: keys supplied inline when a virtual machine
 was created (they sit in each machine's OS profile), keys added to
 authorized_keys files afterwards, Microsoft Entra ID login to virtual
-machines, and where the private key is held. Status is draft: the query
-executed cleanly against a live subscription, but the call returned an empty
-list because the subscription holds no resource of this kind, so the call path
-is verified and no value was observed; the values the CASE branches on come
-from the provider schema. The key parsing is the same expression the EC2 key
-pair and GitHub entries use, which was verified live against RSA 2048 and
-Ed25519 keys. Written against stackql v1.2.1028 and azure provider
-v26.07.00420.
+machines, and where the private key is held. Live verification covered one RSA
+3072 key; the key parsing is the same expression the EC2 key pair and GitHub
+entries use, which was verified live against RSA 2048, RSA 4096 and Ed25519
+keys. Verified with stackql v1.2.1028 and azure provider v26.07.00420.

@@ -6,7 +6,7 @@
 > (`<id>.json`) consumed by the stackql MCP server's `query_library_search`
 > and `query_library_get` tools.
 
-Build `ql-82b20489a0d1a84f` | 104 entries | machine catalogue:
+Build `ql-d61dfc03da91c01c` | 104 entries | machine catalogue:
 [index.json](https://stackql.io/docs/query-library/index.json) |
 [manifest.json](https://stackql.io/docs/query-library/manifest.json)
 
@@ -55,11 +55,11 @@ Build `ql-82b20489a0d1a84f` | 104 entries | machine catalogue:
 
 ## azure
 
-- [Azure SSH public key algorithms for cryptographic inventory](https://stackql.io/docs/query-library/queries/azure/compute/ssh-public-keys-crypto-inventory) (select; draft; params: subscription_id): Inventories the SSH public key resources in a subscription with key type and RSA size derived from the public key, classified as classical public-key with a CNSA suite listing.
+- [Azure SSH public key algorithms for cryptographic inventory](https://stackql.io/docs/query-library/queries/azure/compute/ssh-public-keys-crypto-inventory) (select; params: subscription_id): Inventories the SSH public key resources in a subscription with key type and RSA size derived from the public key, classified as classical public-key with a CNSA suite listing.
 - [Azure VM custom script extension](https://stackql.io/docs/query-library/queries/azure/compute/vm-custom-script-extension) (select; draft; params: subscription_id, resource_group_name, vm_name): Runs a shell command on an existing VM via the CustomScript extension, and lists the extensions installed on a VM; the way to load content onto a server after provisioning.
 - [Azure VMs in a subscription](https://stackql.io/docs/query-library/queries/azure/compute/vms-by-subscription) (select; params: subscription_id): Lists virtual machines across a subscription with name, location, provisioning state and the profiles describing size, image and networking.
 - [Azure Cosmos DB table lifecycle](https://stackql.io/docs/query-library/queries/azure/cosmosdb/table-lifecycle) (select; params: subscription_id, resource_group_name, account_name): Provisions a serverless Cosmos DB account with the Table API, creates and lists tables, and tears them down; the control-plane half of a Table workload.
-- [Key Vault key types and sizes for cryptographic inventory](https://stackql.io/docs/query-library/queries/azure/key_vault/keys-crypto-inventory) (select; draft; params: subscription_id, resource_group_name, vault_name): Inventories the keys in one Azure key vault with key type, RSA size or elliptic curve, permitted operations and attributes, classified as classical public-key with a CNSA suite listing.
+- [Key Vault key types and sizes for cryptographic inventory](https://stackql.io/docs/query-library/queries/azure/key_vault/keys-crypto-inventory) (select; params: subscription_id, resource_group_name, vault_name): Inventories the keys in one Azure key vault with key type, RSA size or elliptic curve, permitted operations and attributes, classified as classical public-key with a CNSA suite listing.
 - [Azure key vaults without soft delete or purge protection](https://stackql.io/docs/query-library/queries/azure/key_vault/vaults-recoverable-cis) (select; draft; params: subscription_id, resource_group_name): Assesses the key vaults in a resource group against the CIS Microsoft Azure Foundations Benchmark key vault recoverability control, returning soft delete and purge protection settings with PASS/FAIL verdicts.
 - [Application Gateway TLS policies and protocol floor](https://stackql.io/docs/query-library/queries/azure/network/application-gateways-crypto-inventory) (select; draft; params: subscription_id): Inventories the application gateways in a subscription with each gateway's TLS policy type, policy name, minimum protocol version and cipher suites, for a protocol floor and key exchange review.
 - [Azure NSG rules allowing SSH or RDP from the internet](https://stackql.io/docs/query-library/queries/azure/network/nsg-internet-ssh-rdp) (select; draft; params: subscription_id): Lists inbound allow rules in every network security group in a subscription whose source is the internet, flagging rules that expose SSH (22) or RDP (3389) per the CIS Microsoft Azure Foundations Benchmark networking controls.
