@@ -11,7 +11,7 @@ intent_keywords:
   - list databricks workspaces
   - what workspaces exist in my databricks account
   - databricks workspace inventory
-auth: [DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET]
+auth: [DATABRICKS_ACCOUNT_ID, DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET]
 params:
   - name: account_id
     type: string
@@ -26,6 +26,9 @@ outputs:
   - name: workspace_name
     type: string
     description: Workspace display name
+  - name: deployment_name
+    type: string
+    description: Host prefix of the workspace URL, the key for every databricks_workspace query
   - name: workspace_status
     type: string
     description: RUNNING, PROVISIONING, FAILED or CANCELLING
@@ -41,13 +44,22 @@ outputs:
   - name: pricing_tier
     type: string
     description: STANDARD, PREMIUM or ENTERPRISE
+  - name: compute_mode
+    type: string
+    description: HYBRID (the default) or SERVERLESS
+  - name: creation_time
+    type: integer
+    description: Creation timestamp in epoch milliseconds
 cost:
   fan_out: account
   expensive: false
 related:
   - databricks/provisioning/account-infrastructure
   - databricks/iam/workspace-assignments
-last_verified: "2026-07-31"
+  - databricks/settings/workspace-config
+  - databricks/catalog/catalogs
+  - databricks/billing/budget-policies
+last_verified: "2026-12-11"
 ---
 
 Lists every workspace in a Databricks account using the provider's built-in
@@ -62,11 +74,14 @@ on a PostgreSQL-backed instance without rewriting any JSON extraction.
 SELECT
 workspace_id,
 workspace_name,
+deployment_name,
 workspace_status,
 cloud,
 aws_region,
 location,
-pricing_tier
+pricing_tier,
+compute_mode,
+creation_time
 FROM databricks_account.provisioning.vw_workspaces
 WHERE account_id = '{{account_id}}';
 ```
@@ -100,11 +115,16 @@ The region column that carries a value depends on the cloud: aws_region is
 populated for AWS-hosted workspaces while location carries it for Azure and
 GCP, and cloud itself is often null on AWS accounts, so treat the presence of
 aws_region as the AWS signal rather than testing cloud. workspace_id is a
-numeric id, not a GUID, and it is the key for every per-workspace query -
-including the account-level assignment views. Creation is asynchronous:
+numeric id, not a GUID, and it is the key for the account-level
+per-workspace queries, including the assignment views; deployment_name, the
+host prefix of the workspace URL, is the parameter every databricks_workspace
+query takes. creation_time is epoch milliseconds - on the embedded SQLite
+backend datetime(creation_time/1000, 'unixepoch') renders it as a
+timestamp. Creation is asynchronous:
 workspace_status moves through PROVISIONING to RUNNING, so poll this view
 rather than assuming the insert completed the workspace. Per-workspace
 resources such as clusters, jobs and catalogs live in the separate
-databricks_workspace provider, which authenticates against the workspace host
-rather than the account, so an account-level credential alone will not reach
-them.
+databricks_workspace provider, keyed by deployment_name; it takes the same
+DATABRICKS_ACCOUNT_ID, DATABRICKS_CLIENT_ID and DATABRICKS_CLIENT_SECRET but
+calls each workspace's own host, so it reaches the workspaces the service
+principal has access to (databricks/iam/workspace-assignments).

@@ -1,0 +1,89 @@
+{
+  "id": "databricks/settings/network-connectivity-configs",
+  "title": "Databricks serverless network connectivity configurations",
+  "description": "Lists the network connectivity configurations (NCCs) in a Databricks account with region and stable egress rules, plus their AWS and Azure private endpoint rules.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "databricks_account"
+  ],
+  "services": [
+    "settings"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "account_id",
+      "type": "string",
+      "required": true,
+      "description": "Databricks account id (GUID)",
+      "example": "00000000-0000-0000-0000-000000000000",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "network_connectivity_config_id",
+      "type": "string",
+      "description": "NCC id, referenced by workspaces"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "NCC name"
+    },
+    {
+      "name": "region",
+      "type": "string",
+      "description": "Region the NCC serves; it can only attach to workspaces in that region"
+    },
+    {
+      "name": "aws_stable_ip_cidr_blocks",
+      "type": "string",
+      "description": "JSON array of stable egress CIDR blocks on AWS"
+    },
+    {
+      "name": "azure_svc_endpoint_region",
+      "type": "string",
+      "description": "Target region of the Azure service endpoint rule"
+    },
+    {
+      "name": "azure_svc_endpoint_subnets",
+      "type": "string",
+      "description": "JSON array of Azure subnets serverless traffic leaves from"
+    },
+    {
+      "name": "azure_svc_endpoint_services",
+      "type": "string",
+      "description": "JSON array of Azure services reached over service endpoints"
+    },
+    {
+      "name": "creation_time",
+      "type": "string",
+      "description": "Creation time in epoch milliseconds"
+    },
+    {
+      "name": "updated_time",
+      "type": "string",
+      "description": "Last update time in epoch milliseconds"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false
+  },
+  "related": [
+    "databricks/settings/network-policies",
+    "databricks/provisioning/workspaces-list",
+    "databricks/provisioning/account-infrastructure"
+  ],
+  "template": "SELECT\nnetwork_connectivity_config_id,\nname,\nregion,\naws_stable_ip_cidr_blocks,\nazure_svc_endpoint_region,\nazure_svc_endpoint_subnets,\nazure_svc_endpoint_services,\ncreation_time,\nupdated_time\nFROM databricks_account.settings.vw_network_connectivity_configs\nWHERE account_id = '{{account_id}}';",
+  "notes": "The egress columns are null when the NCC has no default rules; when verified the configuration's egress_config held an empty default_rules object, so every egress column was null. The rule views join each NCC to its private endpoint rule array and returned no rows in the verification account, which has no private endpoint rules. connection_state reports where each endpoint stands - ESTABLISHED, or PENDING, CREATING, CREATE_FAILED, REJECTED, DISCONNECTED or EXPIRED (plus INIT on Azure) - and error_message explains a failure. To see which workspaces use an NCC, match network_connectivity_config_id against the same column in databricks_account.provisioning.vw_workspaces.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/settings/network-connectivity-configs",
+  "last_verified": "2026-12-11"
+}

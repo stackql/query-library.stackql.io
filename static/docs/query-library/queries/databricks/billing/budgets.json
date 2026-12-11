@@ -1,0 +1,98 @@
+{
+  "id": "databricks/billing/budgets",
+  "title": "Databricks budgets and alert thresholds",
+  "description": "Lists the budgets in a Databricks account with their workspace scope, alert threshold, period and trigger, plus the notification targets and tag filters behind each alert.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "databricks_account"
+  ],
+  "services": [
+    "billing"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "account_id",
+      "type": "string",
+      "required": true,
+      "description": "Databricks account id (GUID)",
+      "example": "00000000-0000-0000-0000-000000000000",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "budget_configuration_id",
+      "type": "string",
+      "description": "Budget id"
+    },
+    {
+      "name": "display_name",
+      "type": "string",
+      "description": "Budget name"
+    },
+    {
+      "name": "filter_workspace_operator",
+      "type": "string",
+      "description": "Operator of the workspace filter (IN); null when the budget has no workspace filter"
+    },
+    {
+      "name": "filter_workspace_ids",
+      "type": "string",
+      "description": "JSON array of workspace ids the budget is limited to; null when it has no workspace filter"
+    },
+    {
+      "name": "alert_configuration_id",
+      "type": "string",
+      "description": "Alert id"
+    },
+    {
+      "name": "quantity_threshold",
+      "type": "string",
+      "description": "Alert threshold as a decimal string"
+    },
+    {
+      "name": "quantity_type",
+      "type": "string",
+      "description": "Unit of the threshold, for example LIST_PRICE_DOLLARS_USD"
+    },
+    {
+      "name": "time_period",
+      "type": "string",
+      "description": "Period the spend is accumulated over, for example MONTH"
+    },
+    {
+      "name": "trigger_type",
+      "type": "string",
+      "description": "Alert condition, for example CUMULATIVE_SPENDING_EXCEEDED"
+    },
+    {
+      "name": "create_time",
+      "type": "string",
+      "description": "Creation time in epoch milliseconds"
+    },
+    {
+      "name": "update_time",
+      "type": "string",
+      "description": "Last update time in epoch milliseconds"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false
+  },
+  "related": [
+    "databricks/billing/budget-policies",
+    "databricks/provisioning/workspaces-list"
+  ],
+  "template": "SELECT\nbudget_configuration_id,\ndisplay_name,\nfilter_workspace_operator,\nfilter_workspace_ids,\nalert_configuration_id,\nquantity_threshold,\nquantity_type,\ntime_period,\ntrigger_type,\ncreate_time,\nupdate_time\nFROM databricks_account.billing.vw_budgets\nWHERE account_id = '{{account_id}}';",
+  "notes": "vw_budgets joins each budget to its alert configurations, so a budget with no alert does not appear; query databricks_account.billing.budgets for every budget regardless. A null filter_workspace_ids means the budget has no workspace filter and measures spend across the account. quantity_threshold is a decimal string such as 100.000000000000000000, so cast it before comparing numerically. action_type was EMAIL_NOTIFICATION with an email address in action_target for every alert when verified. The tag filter view expands the tags filter of each budget and returned no rows in the verification account, where no budget filtered on tags. To attribute serverless spend to a team with tags, see databricks/billing/budget-policies.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/billing/budgets",
+  "last_verified": "2026-12-11"
+}

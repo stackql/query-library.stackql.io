@@ -1,0 +1,58 @@
+{
+  "id": "databricks/settings/network-policies",
+  "title": "Databricks serverless egress network policies",
+  "description": "Lists the network policies in a Databricks account with serverless egress restriction and enforcement mode, the allowed internet and storage destinations, and the policy each workspace uses.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "databricks_account"
+  ],
+  "services": [
+    "settings"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "account_id",
+      "type": "string",
+      "required": true,
+      "description": "Databricks account id (GUID)",
+      "example": "00000000-0000-0000-0000-000000000000",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "network_policy_id",
+      "type": "string",
+      "description": "Policy id, for example default-policy"
+    },
+    {
+      "name": "restriction_mode",
+      "type": "string",
+      "description": "Egress mode - FULL_ACCESS or RESTRICTED_ACCESS; null when the policy has no egress block"
+    },
+    {
+      "name": "enforcement_mode",
+      "type": "string",
+      "description": "ENFORCED, or DRY_RUN to log violations without blocking"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false
+  },
+  "related": [
+    "databricks/settings/network-connectivity-configs",
+    "databricks/provisioning/workspaces-list"
+  ],
+  "template": "SELECT\nnetwork_policy_id,\nJSON_EXTRACT(egress, '$.network_access.restriction_mode') AS restriction_mode,\nJSON_EXTRACT(egress, '$.network_access.policy_enforcement.enforcement_mode') AS enforcement_mode\nFROM databricks_account.settings.network_policies\nWHERE account_id = '{{account_id}}';",
+  "notes": "The base query reads the raw egress JSON with SQLite JSON_EXTRACT because no view covers policies that list no destinations; the two destination views join each policy to its allowed destination arrays, so a FULL_ACCESS policy, which lists none, has no rows there. When verified the account held default-policy in FULL_ACCESS and ENFORCED mode and a policy with an ingress block only, whose egress columns were null, and both destination views returned no rows. The workspace query takes the numeric workspace id from databricks/provisioning/workspaces-list; it returned default-policy for the verified workspace. DRY_RUN enforcement logs what RESTRICTED_ACCESS would block without blocking it, so a restricted policy in DRY_RUN does not yet stop exfiltration.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/settings/network-policies",
+  "last_verified": "2026-12-11"
+}

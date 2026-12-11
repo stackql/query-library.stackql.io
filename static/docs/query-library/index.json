@@ -1,5 +1,5 @@
 {
-  "build_id": "ql-5697f8a2c039b481",
+  "build_id": "ql-3c8d33a516fa00b9",
   "entries": [
     {
       "id": "aws/acm/certificates-crypto-inventory",
@@ -2735,6 +2735,551 @@
       "required_params": []
     },
     {
+      "id": "databricks/apps/apps-list",
+      "title": "Databricks Apps in a workspace with status and resources",
+      "description": "Lists the Databricks Apps in a workspace with app and compute state, service principal, deployment and source, plus the jobs, warehouses, secrets and other resources each app is granted.",
+      "providers": [
+        "databricks_workspace"
+      ],
+      "services": [
+        "apps"
+      ],
+      "tags": [
+        "databricks",
+        "apps",
+        "inventory",
+        "security",
+        "views"
+      ],
+      "keywords": [
+        "databricks apps",
+        "app service principal",
+        "app resources",
+        "app deployment",
+        "app compute"
+      ],
+      "intent_keywords": [
+        "list databricks apps",
+        "which databricks apps are running",
+        "what resources can my databricks app access",
+        "which service principal does a databricks app use"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "deployment_name"
+      ]
+    },
+    {
+      "id": "databricks/billing/budget-policies",
+      "title": "Databricks budget policies and workspace bindings",
+      "description": "Lists the budget policies in a Databricks account with their custom tags and the workspaces each policy is bound to, one row per policy and workspace.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "billing"
+      ],
+      "tags": [
+        "databricks",
+        "billing",
+        "finops",
+        "cost",
+        "tagging",
+        "views"
+      ],
+      "keywords": [
+        "budget policy",
+        "serverless budget policy",
+        "cost attribution",
+        "custom tags",
+        "workspace binding"
+      ],
+      "intent_keywords": [
+        "list databricks budget policies",
+        "which workspaces is a databricks budget policy bound to",
+        "databricks serverless cost attribution tags",
+        "what custom tags do databricks budget policies apply"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/billing/budget-policy-create",
+      "title": "Create a Databricks budget policy bound to a workspace",
+      "description": "Creates a Databricks budget policy bound to one workspace, with an idempotency request id; custom tags cannot be set by this insert with the current provider and are added afterwards.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "billing"
+      ],
+      "tags": [
+        "databricks",
+        "billing",
+        "finops",
+        "cost",
+        "provisioning"
+      ],
+      "keywords": [
+        "create budget policy",
+        "serverless budget policy",
+        "cost attribution",
+        "workspace binding",
+        "request id"
+      ],
+      "intent_keywords": [
+        "create a databricks budget policy",
+        "add a serverless budget policy for a workspace",
+        "delete a databricks budget policy"
+      ],
+      "mutation": true,
+      "verb": "mutation",
+      "status": "stable",
+      "required_params": [
+        "account_id",
+        "policy_name",
+        "workspace_id",
+        "request_id"
+      ]
+    },
+    {
+      "id": "databricks/billing/budgets",
+      "title": "Databricks budgets and alert thresholds",
+      "description": "Lists the budgets in a Databricks account with their workspace scope, alert threshold, period and trigger, plus the notification targets and tag filters behind each alert.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "billing"
+      ],
+      "tags": [
+        "databricks",
+        "billing",
+        "finops",
+        "cost",
+        "views"
+      ],
+      "keywords": [
+        "budget",
+        "spend alert",
+        "cost alert",
+        "budget threshold",
+        "budget notification",
+        "finops"
+      ],
+      "intent_keywords": [
+        "list databricks budgets",
+        "what spend alerts are configured in databricks",
+        "who gets databricks budget alert emails",
+        "databricks budget thresholds by workspace"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/billing/log-delivery",
+      "title": "Databricks billable usage and audit log delivery configurations",
+      "description": "Lists the log delivery configurations in a Databricks account - audit and billable usage logs delivered to customer storage - with delivery status and the workspaces each one covers.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "billing"
+      ],
+      "tags": [
+        "databricks",
+        "billing",
+        "logging",
+        "audit",
+        "security",
+        "views"
+      ],
+      "keywords": [
+        "audit log delivery",
+        "billable usage logs",
+        "log delivery status",
+        "s3 log delivery",
+        "audit logging"
+      ],
+      "intent_keywords": [
+        "is databricks audit log delivery configured",
+        "list databricks log delivery configurations",
+        "is databricks audit log delivery failing",
+        "which databricks workspaces deliver audit logs"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/catalog/account-storage-credentials",
+      "title": "Databricks Unity Catalog storage credentials in a metastore",
+      "description": "Lists the Unity Catalog storage credentials in a Databricks metastore from the account level, resolving the AWS role, Azure identity, GCP service account or Cloudflare token behind each.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "catalog"
+      ],
+      "tags": [
+        "databricks",
+        "catalog",
+        "unity-catalog",
+        "security",
+        "iam",
+        "storage",
+        "views"
+      ],
+      "keywords": [
+        "storage credential",
+        "unity catalog credential",
+        "iam role arn",
+        "managed identity",
+        "access connector",
+        "metastore"
+      ],
+      "intent_keywords": [
+        "list databricks storage credentials",
+        "which aws roles can unity catalog assume",
+        "what cloud identities does unity catalog use for storage",
+        "databricks unity catalog storage credential inventory"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "account_id",
+        "metastore_id"
+      ]
+    },
+    {
+      "id": "databricks/catalog/catalogs",
+      "title": "Databricks Unity Catalog catalogs in a workspace",
+      "description": "Lists the Unity Catalog catalogs visible from a Databricks workspace with type, owner, isolation mode, storage root and audit timestamps.",
+      "providers": [
+        "databricks_workspace"
+      ],
+      "services": [
+        "catalog"
+      ],
+      "tags": [
+        "databricks",
+        "catalog",
+        "unity-catalog",
+        "inventory",
+        "governance"
+      ],
+      "keywords": [
+        "unity catalog",
+        "catalog list",
+        "catalog owner",
+        "delta sharing catalog",
+        "foreign catalog",
+        "predictive optimization"
+      ],
+      "intent_keywords": [
+        "list databricks catalogs",
+        "who owns each unity catalog catalog",
+        "which databricks catalogs are shared or foreign",
+        "databricks unity catalog inventory"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "deployment_name"
+      ]
+    },
+    {
+      "id": "databricks/catalog/effective-grants",
+      "title": "Databricks Unity Catalog effective privileges on a securable",
+      "description": "Lists every principal's effective Unity Catalog privileges on a catalog, schema, table or other securable, including privileges inherited from parent objects and where each was granted.",
+      "providers": [
+        "databricks_workspace"
+      ],
+      "services": [
+        "catalog"
+      ],
+      "tags": [
+        "databricks",
+        "catalog",
+        "unity-catalog",
+        "security",
+        "access",
+        "governance"
+      ],
+      "keywords": [
+        "effective permissions",
+        "unity catalog grants",
+        "inherited privileges",
+        "who can read this table",
+        "access review"
+      ],
+      "intent_keywords": [
+        "who has access to this databricks table",
+        "effective privileges on a unity catalog catalog",
+        "databricks unity catalog grants including inherited",
+        "who can select from a databricks schema"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "deployment_name",
+        "securable_type",
+        "full_name"
+      ]
+    },
+    {
+      "id": "databricks/iam/account-groups",
+      "title": "Databricks account group members",
+      "description": "Lists the members of every account-level group in a Databricks account, one row per group and member, with sibling queries for the group list and group roles.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "databricks",
+        "iam",
+        "identity",
+        "access",
+        "views"
+      ],
+      "keywords": [
+        "account groups",
+        "group membership",
+        "scim groups",
+        "nested groups",
+        "group roles"
+      ],
+      "intent_keywords": [
+        "list databricks account groups and their members",
+        "who is in a databricks group",
+        "databricks group membership",
+        "which databricks groups have account roles"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/iam/account-roles",
+      "title": "Databricks account role holders across users, groups and service principals",
+      "description": "Lists every account-level role held by a user, group or service principal in a Databricks account in one result; the starting point for an account admin review.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "databricks",
+        "iam",
+        "security",
+        "identity",
+        "access",
+        "views"
+      ],
+      "keywords": [
+        "account admin",
+        "account_admin",
+        "privileged access",
+        "admin review",
+        "role assignment",
+        "scim roles"
+      ],
+      "intent_keywords": [
+        "who are the databricks account admins",
+        "list databricks account admins",
+        "which service principals are databricks account admins",
+        "databricks account role assignments"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/iam/account-service-principals",
+      "title": "Databricks account service principals",
+      "description": "Lists the service principals in a Databricks account with application id and active state, plus the account roles each one holds.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "databricks",
+        "iam",
+        "identity",
+        "security",
+        "inventory",
+        "views"
+      ],
+      "keywords": [
+        "service principal",
+        "application id",
+        "machine identity",
+        "oauth client",
+        "automation identity"
+      ],
+      "intent_keywords": [
+        "list databricks service principals",
+        "which databricks service principals are active",
+        "which databricks service principals are account admins",
+        "databricks machine identities"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/iam/account-users",
+      "title": "Databricks account users",
+      "description": "Lists every user identity in a Databricks account with active state and external id, including users that hold no account role.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "databricks",
+        "iam",
+        "identity",
+        "inventory",
+        "views"
+      ],
+      "keywords": [
+        "account users",
+        "scim users",
+        "user inventory",
+        "deactivated users",
+        "account console users"
+      ],
+      "intent_keywords": [
+        "list databricks account users",
+        "who has a databricks account login",
+        "which databricks users are inactive",
+        "databricks account user roles"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/iam/object-permissions",
+      "title": "Databricks workspace object permissions (ACLs)",
+      "description": "Lists the access control list on a Databricks workspace object - a warehouse, cluster, job, notebook, directory, token or other object - with each principal's permission level and whether it is inherited.",
+      "providers": [
+        "databricks_workspace"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "databricks",
+        "iam",
+        "security",
+        "access",
+        "acl",
+        "views"
+      ],
+      "keywords": [
+        "object permissions",
+        "access control list",
+        "can manage",
+        "can use",
+        "is owner",
+        "token permissions",
+        "inherited permissions"
+      ],
+      "intent_keywords": [
+        "who can use this databricks sql warehouse",
+        "databricks cluster permissions",
+        "who can create personal access tokens in databricks",
+        "list permissions on a databricks job",
+        "databricks object acl"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "deployment_name",
+        "request_object_type",
+        "request_object_id"
+      ]
+    },
+    {
+      "id": "databricks/iam/rule-set-grants",
+      "title": "Databricks rule set grants (billing admin, service principal roles)",
+      "description": "Lists the role grants in a Databricks access control rule set - account roles such as billing admin and marketplace admin, or the manager, user and assumer roles on a service principal or group.",
+      "providers": [
+        "databricks_workspace"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "databricks",
+        "iam",
+        "security",
+        "access",
+        "rbac",
+        "views"
+      ],
+      "keywords": [
+        "rule set",
+        "grant rules",
+        "billing admin",
+        "marketplace admin",
+        "service principal manager",
+        "service principal user",
+        "group manager"
+      ],
+      "intent_keywords": [
+        "who is a databricks billing admin",
+        "who can manage this databricks service principal",
+        "who can use a databricks service principal",
+        "databricks account access control rule set"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "deployment_name",
+        "name",
+        "etag"
+      ]
+    },
+    {
       "id": "databricks/iam/workspace-assignments",
       "title": "Databricks workspace access assignments",
       "description": "Lists the principals assigned to a Databricks workspace with their permission level, resolving users, groups and service principals into one view.",
@@ -2770,6 +3315,232 @@
       "required_params": [
         "account_id",
         "workspace_id"
+      ]
+    },
+    {
+      "id": "databricks/iam/workspace-groups",
+      "title": "Databricks workspace groups with members and entitlements",
+      "description": "Lists the members of every group visible in a Databricks workspace, plus sibling queries for the entitlements and instance profile roles each group grants.",
+      "providers": [
+        "databricks_workspace"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "databricks",
+        "iam",
+        "identity",
+        "access",
+        "views"
+      ],
+      "keywords": [
+        "workspace groups",
+        "group members",
+        "admins group",
+        "group entitlements",
+        "databricks sql access",
+        "nested groups"
+      ],
+      "intent_keywords": [
+        "who is in the databricks admins group",
+        "list databricks workspace groups and members",
+        "which databricks groups have workspace access",
+        "databricks group entitlements"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "deployment_name"
+      ]
+    },
+    {
+      "id": "databricks/iam/workspace-service-principals",
+      "title": "Databricks workspace service principals and entitlements",
+      "description": "Lists the service principals in a Databricks workspace with application id, active state and each entitlement granted directly, plus their instance profile roles.",
+      "providers": [
+        "databricks_workspace"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "databricks",
+        "iam",
+        "identity",
+        "security",
+        "views"
+      ],
+      "keywords": [
+        "service principal entitlements",
+        "machine identity",
+        "cluster create",
+        "workspace service principals",
+        "automation"
+      ],
+      "intent_keywords": [
+        "list service principals in my databricks workspace",
+        "which databricks service principals can create clusters",
+        "databricks service principal entitlements"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "deployment_name"
+      ]
+    },
+    {
+      "id": "databricks/iam/workspace-users",
+      "title": "Databricks workspace users with emails, entitlements and groups",
+      "description": "Lists the users visible in a Databricks workspace with name and email, plus sibling queries for each user's direct entitlements, group memberships and instance profile roles.",
+      "providers": [
+        "databricks_workspace"
+      ],
+      "services": [
+        "iam"
+      ],
+      "tags": [
+        "databricks",
+        "iam",
+        "identity",
+        "access",
+        "views"
+      ],
+      "keywords": [
+        "workspace users",
+        "scim users",
+        "entitlements",
+        "cluster create",
+        "workspace access",
+        "group membership"
+      ],
+      "intent_keywords": [
+        "list users in my databricks workspace",
+        "which databricks users can create clusters",
+        "what groups is a databricks user in",
+        "databricks user entitlements"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "deployment_name"
+      ]
+    },
+    {
+      "id": "databricks/iamv2/workspace-access-details",
+      "title": "Databricks workspace access details for a principal",
+      "description": "Shows whether a user, group or service principal can reach a Databricks workspace, whether that access is direct or inherited through a group, and its status.",
+      "providers": [
+        "databricks_workspace"
+      ],
+      "services": [
+        "iamv2"
+      ],
+      "tags": [
+        "databricks",
+        "iamv2",
+        "iam",
+        "identity",
+        "access"
+      ],
+      "keywords": [
+        "workspace access",
+        "direct access",
+        "indirect access",
+        "inherited access",
+        "principal access check"
+      ],
+      "intent_keywords": [
+        "does this user have access to my databricks workspace",
+        "how does a databricks user get workspace access",
+        "is databricks workspace access direct or through a group"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "deployment_name",
+        "principal_id"
+      ]
+    },
+    {
+      "id": "databricks/oauth2/app-integrations",
+      "title": "Databricks OAuth app integrations and token lifetimes",
+      "description": "Lists the published and custom OAuth app integrations enabled in a Databricks account with their access token, refresh token and session lifetimes.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "oauth2"
+      ],
+      "tags": [
+        "databricks",
+        "oauth2",
+        "security",
+        "identity",
+        "sso",
+        "views"
+      ],
+      "keywords": [
+        "oauth app integration",
+        "published app",
+        "custom app",
+        "refresh token ttl",
+        "token lifetime",
+        "third party apps"
+      ],
+      "intent_keywords": [
+        "which oauth apps are enabled in databricks",
+        "databricks oauth token lifetime settings",
+        "list databricks custom app integrations",
+        "which third party tools can log in to databricks"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/oauth2/federation-policies",
+      "title": "Databricks OAuth token federation policies",
+      "description": "Lists the account-wide OAuth token federation policies in a Databricks account with the issuer, subject, audiences and key source each one trusts.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "oauth2"
+      ],
+      "tags": [
+        "databricks",
+        "oauth2",
+        "security",
+        "identity",
+        "federation",
+        "views"
+      ],
+      "keywords": [
+        "token federation",
+        "workload identity federation",
+        "oidc issuer",
+        "federation policy",
+        "github actions oidc"
+      ],
+      "intent_keywords": [
+        "list databricks federation policies",
+        "which identity providers can issue tokens for databricks",
+        "databricks workload identity federation configuration",
+        "what oidc issuers does databricks trust"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "account_id"
       ]
     },
     {
@@ -2809,6 +3580,44 @@
       ]
     },
     {
+      "id": "databricks/provisioning/encryption-keys",
+      "title": "Databricks customer-managed encryption keys",
+      "description": "Lists the customer-managed key configurations in a Databricks account with use case and the AWS KMS, Azure Key Vault or GCP KMS key behind each; requires the Enterprise pricing tier.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "provisioning"
+      ],
+      "tags": [
+        "databricks",
+        "provisioning",
+        "security",
+        "encryption",
+        "crypto-keys",
+        "views"
+      ],
+      "keywords": [
+        "customer managed key",
+        "cmk",
+        "kms key arn",
+        "key vault key",
+        "managed services encryption",
+        "workspace storage encryption"
+      ],
+      "intent_keywords": [
+        "list databricks customer managed keys",
+        "which kms keys encrypt my databricks workspaces",
+        "is databricks using customer managed encryption"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
       "id": "databricks/provisioning/workspaces-list",
       "title": "Databricks workspaces in an account",
       "description": "Lists Databricks workspaces via the provider's vw_workspaces view with status, cloud placement and pricing tier; the account-level inventory entry point.",
@@ -2840,6 +3649,163 @@
       "status": "stable",
       "required_params": [
         "account_id"
+      ]
+    },
+    {
+      "id": "databricks/settings/account-ip-access-lists",
+      "title": "Databricks account console IP access lists",
+      "description": "Lists the IP allow and block lists on the Databricks account console with one row per address or CIDR range; requires the Enterprise pricing tier.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "settings"
+      ],
+      "tags": [
+        "databricks",
+        "settings",
+        "security",
+        "network",
+        "views"
+      ],
+      "keywords": [
+        "ip access list",
+        "ip allowlist",
+        "ip blocklist",
+        "account console access",
+        "cidr"
+      ],
+      "intent_keywords": [
+        "list databricks account ip access lists",
+        "which ip addresses can reach the databricks account console",
+        "databricks account ip allowlist"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "draft",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/settings/network-connectivity-configs",
+      "title": "Databricks serverless network connectivity configurations",
+      "description": "Lists the network connectivity configurations (NCCs) in a Databricks account with region and stable egress rules, plus their AWS and Azure private endpoint rules.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "settings"
+      ],
+      "tags": [
+        "databricks",
+        "settings",
+        "network",
+        "serverless",
+        "security",
+        "views"
+      ],
+      "keywords": [
+        "network connectivity configuration",
+        "ncc",
+        "serverless egress",
+        "stable ip",
+        "private endpoint rule",
+        "privatelink"
+      ],
+      "intent_keywords": [
+        "list databricks network connectivity configurations",
+        "what are the databricks serverless egress ips",
+        "databricks serverless private endpoint rules",
+        "which ncc is attached to my databricks workspace"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/settings/network-policies",
+      "title": "Databricks serverless egress network policies",
+      "description": "Lists the network policies in a Databricks account with serverless egress restriction and enforcement mode, the allowed internet and storage destinations, and the policy each workspace uses.",
+      "providers": [
+        "databricks_account"
+      ],
+      "services": [
+        "settings"
+      ],
+      "tags": [
+        "databricks",
+        "settings",
+        "network",
+        "serverless",
+        "security",
+        "egress",
+        "views"
+      ],
+      "keywords": [
+        "network policy",
+        "serverless egress control",
+        "restricted access",
+        "allowed destinations",
+        "data exfiltration"
+      ],
+      "intent_keywords": [
+        "is databricks serverless egress restricted",
+        "list databricks network policies",
+        "which internet destinations can databricks serverless reach",
+        "which network policy does my databricks workspace use"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "account_id"
+      ]
+    },
+    {
+      "id": "databricks/settings/workspace-config",
+      "title": "Databricks workspace configuration settings",
+      "description": "Lists the workspace configuration keys that are set on a Databricks workspace - token policy, downloads, exports, DBFS browser, verbose audit logs and view ACLs - as key and value rows.",
+      "providers": [
+        "databricks_workspace"
+      ],
+      "services": [
+        "settings",
+        "settingsv2"
+      ],
+      "tags": [
+        "databricks",
+        "settings",
+        "security",
+        "cspm",
+        "compliance",
+        "views"
+      ],
+      "keywords": [
+        "workspace conf",
+        "workspace settings",
+        "token lifetime",
+        "results download",
+        "export notebook",
+        "verbose audit logs",
+        "dbfs browser",
+        "admin console settings"
+      ],
+      "intent_keywords": [
+        "show databricks workspace settings",
+        "is verbose audit logging enabled in databricks",
+        "what is the max token lifetime in my databricks workspace",
+        "can users download results in databricks",
+        "databricks workspace security configuration"
+      ],
+      "mutation": false,
+      "verb": "select",
+      "status": "stable",
+      "required_params": [
+        "deployment_name"
       ]
     },
     {

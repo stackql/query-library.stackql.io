@@ -11,7 +11,7 @@ intent_keywords:
   - list databricks credentials
   - what storage configurations exist
   - databricks cross account roles
-auth: [DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET]
+auth: [DATABRICKS_ACCOUNT_ID, DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET]
 params:
   - name: account_id
     type: string
@@ -38,7 +38,10 @@ cost:
 related:
   - databricks/provisioning/workspaces-list
   - databricks/iam/workspace-assignments
-last_verified: "2026-07-31"
+  - databricks/provisioning/encryption-keys
+  - databricks/billing/log-delivery
+  - databricks/catalog/account-storage-credentials
+last_verified: "2026-12-11"
 ---
 
 Lists the cross-account credentials registered in a Databricks account, and
@@ -87,6 +90,33 @@ SELECT * FROM databricks_account.provisioning.vw_vpc_endpoints
 WHERE account_id = '{{account_id}}';
 ```
 
+## Network validation errors and warnings
+
+A customer-managed network that fails validation carries its errors and
+warnings as arrays; these views give one row per message:
+
+```sql
+SELECT
+network_id,
+network_name,
+vpc_status,
+error_type,
+error_message
+FROM databricks_account.provisioning.vw_network_errors
+WHERE account_id = '{{account_id}}';
+```
+
+```sql
+SELECT
+network_id,
+network_name,
+vpc_status,
+warning_type,
+warning_message
+FROM databricks_account.provisioning.vw_network_warnings
+WHERE account_id = '{{account_id}}';
+```
+
 ## Notes
 
 Use the provider's vw_ views rather than the underlying resources: they ship
@@ -98,12 +128,14 @@ so this list is the one to review when auditing what Databricks can reach;
 cross-reference it with the role's trust policy on the cloud side. Credentials
 and storage configurations are account-scoped and reusable across workspaces,
 which is why deleting one that a workspace still references fails.
-creation_time is epoch milliseconds, not a timestamp string. Sibling views in
-the same service cover networks, VPC endpoints, encryption keys and the
-network error and warning detail attached to a failed network configuration.
-Some of those are gated by pricing tier rather than permissions:
-vw_vpc_endpoints returns HTTP 403 PERMISSION_DENIED with the message that the
-account does not have one of the required pricing tier(s) ENTERPRISE, so on a
-PREMIUM account treat that as a plan limitation rather than a credential
-problem. vw_networks returning empty simply means no customer-managed VPC is
-registered, which is the norm for Databricks-managed networking.
+creation_time is epoch milliseconds, not a timestamp string. Customer-managed
+keys have their own entry, databricks/provisioning/encryption-keys, and
+Unity Catalog storage credentials are in
+databricks/catalog/account-storage-credentials.
+Some provisioning views are gated by pricing tier rather than permissions:
+vw_vpc_endpoints and vw_encryption_keys return HTTP 403 PERMISSION_DENIED with
+the message that the account does not have one of the required pricing
+tier(s) ENTERPRISE, so on a PREMIUM account treat that as a plan limitation
+rather than a credential problem. vw_networks returning empty simply means no customer-managed VPC is
+registered, which is the norm for Databricks-managed networking, and the
+error and warning views are empty for the same reason.

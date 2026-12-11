@@ -11,7 +11,7 @@ intent_keywords:
   - who has access to my databricks workspace
   - list workspace admins
   - databricks workspace permissions
-auth: [DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET]
+auth: [DATABRICKS_ACCOUNT_ID, DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET]
 params:
   - name: account_id
     type: string
@@ -50,7 +50,10 @@ cost:
 related:
   - databricks/provisioning/workspaces-list
   - databricks/provisioning/account-infrastructure
-last_verified: "2026-07-31"
+  - databricks/iam/account-groups
+  - databricks/iam/account-roles
+  - databricks/iamv2/workspace-access-details
+last_verified: "2026-12-11"
 ---
 
 Lists every principal assigned to a Databricks workspace with its permission
@@ -76,7 +79,8 @@ AND workspace_id = '{{workspace_id}}';
 ## Related identity views
 
 The account IAM service exposes the same shape for group membership and role
-assignment across the account rather than one workspace:
+assignment across the account rather than one workspace (full entries:
+databricks/iam/account-groups and databricks/iam/account-roles):
 
 ```sql
 SELECT * FROM databricks_account.iam.vw_account_group_members
@@ -99,7 +103,8 @@ other two are null, which is how the principal type is determined - a row
 carrying service_principal_name is an application identity rather than a
 human, and those are the ones worth checking for ADMIN. permission is ADMIN
 or USER at the workspace level; finer-grained object permissions live in the
-databricks_workspace provider and need workspace-scoped credentials. Prefer
+databricks_workspace provider (databricks/iam/object-permissions), which
+takes the same credentials and calls the workspace host. Prefer
 these vw_ views to the raw resources: they are embedded in the provider with
 per-dialect implementations, so they behave identically on the SQLite and
 PostgreSQL backends.

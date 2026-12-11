@@ -1,0 +1,83 @@
+{
+  "id": "databricks/oauth2/app-integrations",
+  "title": "Databricks OAuth app integrations and token lifetimes",
+  "description": "Lists the published and custom OAuth app integrations enabled in a Databricks account with their access token, refresh token and session lifetimes.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "databricks_account"
+  ],
+  "services": [
+    "oauth2"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "account_id",
+      "type": "string",
+      "required": true,
+      "description": "Databricks account id (GUID)",
+      "example": "00000000-0000-0000-0000-000000000000",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Application name, for example Tableau or Databricks SQL JDBC"
+    },
+    {
+      "name": "app_id",
+      "type": "string",
+      "description": "Id of the published application"
+    },
+    {
+      "name": "integration_id",
+      "type": "string",
+      "description": "Id of the integration in this account"
+    },
+    {
+      "name": "access_token_ttl_minutes",
+      "type": "string",
+      "description": "Access token lifetime in minutes"
+    },
+    {
+      "name": "refresh_token_ttl_minutes",
+      "type": "string",
+      "description": "Refresh token lifetime in minutes"
+    },
+    {
+      "name": "session_lifetime_minutes",
+      "type": "string",
+      "description": "Absolute session lifetime in minutes"
+    },
+    {
+      "name": "single_use_refresh_tokens",
+      "type": "string",
+      "description": "1 when refresh tokens are rotated on every use, 0 otherwise"
+    },
+    {
+      "name": "create_time",
+      "type": "string",
+      "description": "When the integration was enabled, as an ISO 8601 timestamp"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false
+  },
+  "related": [
+    "databricks/oauth2/federation-policies",
+    "databricks/iam/account-service-principals"
+  ],
+  "template": "SELECT\nname,\napp_id,\nintegration_id,\naccess_token_ttl_minutes,\nrefresh_token_ttl_minutes,\nsession_lifetime_minutes,\nsingle_use_refresh_tokens,\ncreate_time\nFROM databricks_account.oauth2.vw_published_app_integrations\nWHERE account_id = '{{account_id}}';",
+  "notes": "The lifetimes are the token access policy on each integration; long refresh token or session lifetimes widen the window a stolen token stays usable, so compare them against your session policy. single_use_refresh_tokens comes back as 1 or 0. create_time is an ISO 8601 string here rather than epoch milliseconds. For custom integrations, redirect_urls and scopes are JSON arrays and are the fields to review: a confidential client with a broad scope and an unexpected redirect URL is the risky combination. The custom view ran without error and returned no rows in the verification account, which has no custom integrations; an empty list logs \"error processing response: unknown key apps\" with exit status 0, which is not a failure.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/oauth2/app-integrations",
+  "last_verified": "2026-12-11"
+}

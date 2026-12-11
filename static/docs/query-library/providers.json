@@ -24,7 +24,7 @@
     "id": "databricks",
     "title": "Databricks",
     "description": "Data lakehouse platform for analytics, data engineering and AI.",
-    "count": 3,
+    "count": 28,
     "logo": "/img/providers/databricks/favicon.ico"
   },
   {

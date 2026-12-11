@@ -1,0 +1,70 @@
+{
+  "id": "databricks/iam/account-users",
+  "title": "Databricks account users",
+  "description": "Lists every user identity in a Databricks account with active state and external id, including users that hold no account role.",
+  "mutation": false,
+  "verb": "select",
+  "status": "stable",
+  "providers": [
+    "databricks_account"
+  ],
+  "services": [
+    "iam"
+  ],
+  "auth": [
+    "DATABRICKS_ACCOUNT_ID",
+    "DATABRICKS_CLIENT_ID",
+    "DATABRICKS_CLIENT_SECRET"
+  ],
+  "params": [
+    {
+      "name": "account_id",
+      "type": "string",
+      "required": true,
+      "description": "Databricks account id (GUID)",
+      "example": "00000000-0000-0000-0000-000000000000",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "id",
+      "type": "string",
+      "description": "Numeric account-level user id"
+    },
+    {
+      "name": "userName",
+      "type": "string",
+      "description": "Login name, normally the email address"
+    },
+    {
+      "name": "displayName",
+      "type": "string",
+      "description": "Human-readable name"
+    },
+    {
+      "name": "active",
+      "type": "string",
+      "description": "true when the user can sign in"
+    },
+    {
+      "name": "externalId",
+      "type": "string",
+      "description": "Identity provider id when the user was provisioned through SCIM, otherwise null"
+    }
+  ],
+  "cost": {
+    "fan_out": "account",
+    "expensive": false
+  },
+  "related": [
+    "databricks/iam/account-roles",
+    "databricks/iam/account-groups",
+    "databricks/iam/account-service-principals",
+    "databricks/iam/workspace-users"
+  ],
+  "template": "SELECT\nid,\nuserName,\ndisplayName,\nactive,\nexternalId\nFROM databricks_account.iam.account_users\nWHERE account_id = '{{account_id}}';",
+  "notes": "active comes back as the string true or false. The role view has one row per role and drops users with no role, so it answers \"which users are account admins\" while the base query answers \"which users exist\"; to see admins across groups and service principals as well, use databricks/iam/account-roles. Do not test admin status with JSON_EXTRACT(roles, '$[0].value'): it reads only the first role. Being listed here does not give a user access to any workspace; workspace access comes from assignments of the user or one of its groups, read with databricks/iam/workspace-assignments.",
+  "doc_url": "https://stackql.io/docs/query-library/queries/databricks/iam/account-users",
+  "last_verified": "2026-12-11"
+}
