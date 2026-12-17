@@ -27,7 +27,7 @@ cost:
 related:
   - aws/iam/roles-external-trust
   - aws/kms/keys-crypto-inventory
-last_verified: "2026-12-10"
+last_verified: "2026-12-17"
 ---
 
 Inventories every federated identity provider registered in the account, both

@@ -60,5 +60,5 @@
   "template": "SELECT\nusage_type,\nCOUNT(*) as sku_count,\nSUM(COUNT(*)) OVER () as total_skus,\nROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) as pct_of_skus\nFROM (\nSELECT\njson_extract(category, '$.usageType') as usage_type\nFROM google.cloudbilling.skus\nWHERE servicesId = '{{service_id}}'\n) s\nGROUP BY usage_type\nORDER BY COUNT(*) DESC;",
   "notes": "The window functions run over the grouped rows, so SUM(COUNT(*)) OVER () is the catalogue total and the percentage needs no second pass over the data. The counts are catalogue SKUs, not usage or spend: about 94 percent of Compute Engine SKUs are regional (geoTaxonomy type REGIONAL), with a separate SKU per region and usage type, so a high OnDemand share reflects regional coverage rather than how a fleet is billed. Usage type values come from the catalogue rather than a fixed enum; Compute Engine also returns CmtCudPremium and Commit1Mo alongside OnDemand, Preemptible, Commit1Yr and Commit3Yr, and a type with a handful of SKUs rounds to 0 in pct_of_skus. Resource family and group names are per service and case sensitive. The catalogue needs no IAM permission, only the Cloud Billing API enabled in the credentials' project.",
   "doc_url": "https://stackql.io/docs/query-library/queries/google/cloudbilling/skus-usage-type-mix",
-  "last_verified": "2026-12-10"
+  "last_verified": "2026-12-17"
 }

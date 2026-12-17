@@ -38,7 +38,7 @@ related:
   - google/cloudbilling/skus-price-rank
   - google/cloudbilling/skus-price-vs-group
   - google/cloudbilling/skus-usage-type-mix
-last_verified: "2026-12-10"
+last_verified: "2026-12-17"
 ---
 
 Looks up the Cloud Billing catalogue service id for a Google Cloud service by
