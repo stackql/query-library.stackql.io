@@ -19,9 +19,30 @@
 # file at the request path (the HTML pages under /queries/*) wins and only
 # unmatched paths (.json documents, .md companions - the AEO plugin writes
 # those into build/docs/query-library/ too) fall through to the artifact
-# tree. The origin must answer 200 to the proxy - never add a blanket 301
-# to the canonical URL here; canonicalisation is handled by the
-# <link rel="canonical"> tags Docusaurus emits from url + baseUrl.
+# tree. The origin must answer 200 to the proxy for every path without a
+# trailing slash - never add a blanket 301 to the canonical URL here;
+# canonicalisation is handled by the <link rel="canonical"> tags Docusaurus
+# emits from url + baseUrl.
+#
+# TRAILING SLASHES: the one deliberate 301. The build uses
+# trailingSlash: false (docusaurus.config.js), so a page is <route>.html and
+# /<route>/ has no file. Netlify's built-in trailing-slash handling would
+# answer that with "301 Location: /<route>" - relative and WITHOUT the
+# prefix. The proxy passes it through, the browser resolves it against
+# stackql.io and lands on stackql.io/<route>, a 404. The edge function
+# netlify/edge-functions/strip-trailing-slash.ts answers those requests
+# first with "301 Location: /docs/query-library/<route>" (query string
+# kept, prefix accepted or not on the request). The Location is relative on
+# purpose: through the proxy it resolves against stackql.io; on a deploy
+# preview or the raw subdomain it resolves against the origin, where the
+# /docs/query-library/* rule below serves it, so previews never send
+# testers to production. The library root (/ via the proxy,
+# /docs/query-library/ direct) is the canonical slash form and passes
+# through. It has to be an edge function: [[redirects]] matching treats
+# /foo and /foo/ alike, so no rule can target only the slash form. Its
+# `path: "/*/"` invokes it only on slash-ended paths, so pages, the
+# .json/.md artifacts and llms*.txt never reach it. Its PREFIX constant is
+# part of this contract: change it with baseUrl.
 
 [build]
   # Belt and braces: regenerate the query library artifacts at deploy time so

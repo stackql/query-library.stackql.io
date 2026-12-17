@@ -49,7 +49,25 @@ Consequences:
   URL there always carries the prefix, so neither piece fires in
   production. Canonicalisation is via the `<link rel="canonical">` tags
   Docusaurus emits, not redirects. The origin must answer 200 to the proxy
-  - never add a server-side redirect from the root here.
+  for every path without a trailing slash - never add a server-side
+  redirect from the root here.
+- Trailing slashes are the one deliberate 301. With `trailingSlash: false`
+  a page is `<route>.html` and `/<route>/` has no file, so Netlify's
+  built-in handling would answer `301 Location: /<route>` (relative, no
+  prefix); the proxy passes that through and the browser lands on
+  `stackql.io/<route>`, a 404 (Search Console reported this in Dec 2026).
+  The edge function
+  [netlify/edge-functions/strip-trailing-slash.ts](netlify/edge-functions/strip-trailing-slash.ts)
+  answers first with `301 Location: /docs/query-library/<route>` (query
+  string kept, with or without the prefix on the request). The Location is
+  relative on purpose so deploy previews stay on the preview. The library
+  root (`/` via the proxy, `/docs/query-library/` direct) passes through.
+  A `[[redirects]]` rule cannot do this (Netlify matches `/foo` and `/foo/`
+  against the same rule). `path: "/*/"` limits invocations to slash-ended
+  paths, so pages and the machine artifacts never reach it. Do not set
+  `trailingSlash: true` (it would make the slash-less form 301 instead,
+  change every canonical and sitemap URL, and loop against the function)
+  and do not add `<route>/index.html` copies (duplicate pages).
 - The committed machine artifacts land in the build at
   `build/docs/query-library/` (static copy) while HTML lands at the build
   root; [netlify.toml](netlify.toml) has non-forced 200 rewrites that surface
@@ -270,3 +288,6 @@ head -20 build/llms.txt
   that all lives in the stackql.io repo.
 - If you touch `url`/`baseUrl` or the netlify.toml rewrites, the main repo's
   proxy redirect must be updated in the same release - they are one contract.
+  The `PREFIX` constant in
+  [netlify/edge-functions/strip-trailing-slash.ts](netlify/edge-functions/strip-trailing-slash.ts)
+  is part of the same contract.
