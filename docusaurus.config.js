@@ -73,6 +73,13 @@ const config = {
   organizationName: 'stackql',
   projectName: 'query-library.stackql.io',
   baseUrlIssueBanner: false,
+  // Load-bearing: canonical URLs, sitemap entries and the <route>.html file
+  // layout all depend on it. Slash-ended requests are redirected to the
+  // prefixed slash-less form by
+  // netlify/edge-functions/strip-trailing-slash.ts (see netlify.toml).
+  // Flipping this to true would make Netlify 301 the slash-less form to a
+  // relative, prefix-less Location (a 404 through the proxy) and the edge
+  // function would redirect straight back: a loop.
   trailingSlash: false,
   headTags: [
     {
