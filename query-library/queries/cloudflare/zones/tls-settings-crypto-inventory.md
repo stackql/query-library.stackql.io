@@ -3,7 +3,7 @@ title: Cloudflare zone TLS floor and TLS 1.3 setting per zone
 description: Inventories the zones a token can read with each zone's minimum TLS version and TLS 1.3 setting for visitor connections, and whether hybrid post-quantum key agreement is on offer.
 verb: select
 status: stable
-last_verified: "2026-12-11"
+last_verified: "2026-12-18"
 providers: [cloudflare]
 services: [zones]
 tags: [cloudflare, zones, security, cspm, compliance, encryption, network, inventory, crypto-inventory, crypto-protocols]

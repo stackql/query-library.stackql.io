@@ -3,7 +3,7 @@ title: Cloudflare DNSSEC status and signing algorithm per zone
 description: Inventories the zones a token can read with DNSSEC status and, where signing is configured, the DNSSEC algorithm, key type, digest algorithm and key tag, classified against the CNSA tables.
 verb: select
 status: stable
-last_verified: "2026-12-11"
+last_verified: "2026-12-18"
 providers: [cloudflare]
 services: [dns, zones]
 tags: [cloudflare, dns, zones, security, cspm, compliance, network, inventory, crypto-inventory, crypto-keys]
