@@ -73,7 +73,7 @@ related:
   - google/cloudbilling/services-by-name
   - google/cloudbilling/skus-price-vs-group
   - google/cloudbilling/skus-usage-type-mix
-last_verified: "2026-12-17"
+last_verified: "2026-12-24"
 ---
 
 Ranks every public SKU of a Google Cloud service by list unit price within

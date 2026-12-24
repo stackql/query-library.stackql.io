@@ -33,7 +33,7 @@ cost:
 related:
   - aws/iam/users-list
   - aws/iam/password-policy-cis
-last_verified: "2026-12-17"
+last_verified: "2026-12-24"
 ---
 
 Lists every IAM user with a flag for whether a virtual MFA device is
