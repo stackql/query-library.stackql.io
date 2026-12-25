@@ -3,7 +3,7 @@ title: Cloudflare edge certificates with signature algorithm and expiry
 description: Inventories the edge certificates in every certificate pack of the zones a token can read, with hosts, issuer, signature algorithm, expiry and status, classified as classical public-key.
 verb: select
 status: stable
-last_verified: "2026-12-18"
+last_verified: "2026-12-25"
 providers: [cloudflare]
 services: [ssl, zones]
 tags: [cloudflare, ssl, zones, security, cspm, compliance, encryption, inventory, crypto-inventory, crypto-certificates]
