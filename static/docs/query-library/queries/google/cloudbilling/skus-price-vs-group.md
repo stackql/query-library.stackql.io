@@ -79,7 +79,7 @@ related:
   - google/cloudbilling/skus-price-rank
   - google/cloudbilling/skus-usage-type-mix
   - google/cloudbilling/services-by-name
-last_verified: "2026-12-24"
+last_verified: "2026-12-31"
 ---
 
 Shows where each priced SKU in one resource group sits against its peers on

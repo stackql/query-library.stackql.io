@@ -38,7 +38,7 @@ related:
   - aws/iam/password-policy-cis
   - aws/iam/users-console-no-mfa
   - aws/iam/access-keys-age
-last_verified: "2026-12-24"
+last_verified: "2026-12-31"
 ---
 
 Checks the account root user against two CIS AWS Foundations Benchmark
