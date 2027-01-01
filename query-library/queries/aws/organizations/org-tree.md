@@ -51,7 +51,7 @@ cost:
 related:
   - aws/organizations/scps-inherited
   - aws/iam/users-list
-last_verified: "2026-12-25"
+last_verified: "2027-01-01"
 ---
 
 Lists the whole structure of an AWS organization in one statement. The
